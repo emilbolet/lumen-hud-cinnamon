@@ -68,6 +68,8 @@ run() {
   else "$@"; fi
 }
 say() { echo "  $*"; }
+# did PAST FUTURE TEXT: report a change, as "would FUTURE TEXT" in a dry run.
+did() { if (( DRY )); then say "would $2 $3"; else say "$1 $3"; fi; }
 
 HAVE_GS=0
 if command -v gsettings >/dev/null && gsettings get org.cinnamon.theme name >/dev/null 2>&1; then HAVE_GS=1; fi
@@ -92,7 +94,7 @@ if want desktop; then
       local v; v="$(awk -v s="$1" -v k="$2" '$1==s && $2==k {sub(/^[^ ]+ [^ ]+ /,""); print; exit}' "$PREV_CONF")"
       [[ "$v" == *Lumen-HUD* || "$v" == *lumen-hud-wallpaper* ]] || echo "$v"
     }
-    [[ -f "$PREV_CONF" ]] && say "restoring the settings saved by install.sh"
+    [[ -f "$PREV_CONF" ]] && did "restoring" "restore" "the settings saved by install.sh"
     # Only touch settings that still point at Lumen HUD.
     for key in "org.cinnamon.desktop.interface gtk-theme" \
                "org.cinnamon.desktop.wm.preferences theme" \
@@ -111,7 +113,7 @@ if want desktop; then
         if (( DRY )); then say "$key -> Mint default"; else say "$key -> $(gsettings get $key) (Mint default)"; fi
       fi
     done
-    if [[ -f "$PREV_CONF" ]]; then run rm -f "$PREV_CONF"; say "removed $PREV_CONF"; fi
+    if [[ -f "$PREV_CONF" ]]; then run rm -f "$PREV_CONF"; did removed remove "$PREV_CONF"; fi
     # GTK apps outside Cinnamon read the org.gnome.desktop copies of these two keys.
     for pair in "org.gnome.desktop.interface gtk-theme|org.cinnamon.desktop.interface gtk-theme" \
                 "org.gnome.desktop.wm.preferences theme|org.cinnamon.desktop.wm.preferences theme"; do
@@ -125,17 +127,17 @@ if want desktop; then
   else
     say "No desktop session found; skipping the theme switch (pick a theme in System Settings > Themes)."
   fi
-  if [[ -d "$HOME/.themes/Lumen-HUD" ]]; then run rm -rf "$HOME/.themes/Lumen-HUD"; say "removed ~/.themes/Lumen-HUD"; fi
+  if [[ -d "$HOME/.themes/Lumen-HUD" ]]; then run rm -rf "$HOME/.themes/Lumen-HUD"; did removed remove "~/.themes/Lumen-HUD"; fi
   # install.sh copies it to the XDG Pictures folder. Without a user-dirs.dirs,
   # xdg-user-dir answers $HOME instead, so check ~/Pictures as well.
   seen=""
   for d in "$(xdg-user-dir PICTURES 2>/dev/null)" "$HOME/Pictures"; do
     w="${d:-$HOME/Pictures}/lumen-hud-wallpaper.png"
     [[ "$w" == "$seen" ]] && continue; seen="$w"
-    if [[ -f "$w" ]]; then run rm -f "$w"; say "removed $w"; fi
+    if [[ -f "$w" ]]; then run rm -f "$w"; did removed remove "$w"; fi
   done
   # Holds previous.conf (read above) and backups of the theme's own CSS files.
-  if [[ -d "$HOME/.config/lumen-hud" ]]; then run rm -rf "$HOME/.config/lumen-hud"; say "removed ~/.config/lumen-hud"; fi
+  if [[ -d "$HOME/.config/lumen-hud" ]]; then run rm -rf "$HOME/.config/lumen-hud"; did removed remove "~/.config/lumen-hud"; fi
 fi
 
 # --- live wallpaper ----------------------------------------------------------
@@ -205,7 +207,7 @@ open(path, "w").write(text + "\n" if text else "")
 PY
       [[ -s "$f" ]] || rm -f "$f"
     fi
-    say "removed the Lumen HUD override from $f (backup in $BK)"
+    did removed remove "the Lumen HUD override from $f (backup in $BK)"
   done
   (( FOUND )) || say "no Lumen HUD Flatpak override found"
 fi
@@ -238,7 +240,7 @@ if want terminal; then
       run gsettings set org.gnome.Terminal.ProfilesList list "$NEW"
       for id in "${LUMEN[@]}"; do
         run dconf reset -f "$BASE/:$id/"
-        say "removed Lumen HUD profile $id"
+        did removed remove "Lumen HUD profile $id"
       done
     fi
   else
@@ -256,7 +258,7 @@ if want prompt; then
     PREV=""
     [[ -n "$OLD" ]] && PREV="$(grep -E '^[^#]*oh-my-posh init' "$OLD" | grep -v 'lumen-hud\.omp\.json' | head -n1)"
     BAK="$HOME/.bashrc.bak-lumen-uninstall-$(date +%Y%m%d-%H%M%S)"
-    run cp -p "$RC" "$BAK"; say "backed up ~/.bashrc to $BAK"
+    run cp -p "$RC" "$BAK"; did "backed up" "back up" "~/.bashrc to $BAK"
     if (( ! DRY )); then
       python3 - "$RC" "$PREV" <<'PY'
 import sys
@@ -271,13 +273,13 @@ for l in lines:
 open(path, "w").write("\n".join(out))
 PY
     fi
-    if [[ -n "$PREV" ]]; then say "~/.bashrc prompt line restored from $(basename "$OLD"): $PREV"
-    else say "~/.bashrc prompt line commented out (no earlier oh-my-posh line found)"; fi
+    if [[ -n "$PREV" ]]; then did "restored" "restore" "the ~/.bashrc prompt line from $(basename "$OLD"): $PREV"
+    else did "commented out" "comment out" "the ~/.bashrc prompt line (no earlier oh-my-posh line found)"; fi
   else
     say "no Lumen HUD line in ~/.bashrc"
   fi
   for f in "$HOME/.config/ohmyposh/lumen-hud.omp.json" "$HOME/.config/oh-my-posh/lumen-hud.omp.json"; do
-    if [[ -f "$f" ]]; then run rm -f "$f"; say "removed $f"; fi
+    if [[ -f "$f" ]]; then run rm -f "$f"; did removed remove "$f"; fi
   done
 fi
 
@@ -299,7 +301,7 @@ if want claude; then
     say "Claude Code isn't using the Lumen HUD theme"
   fi
   for f in "$HOME/.claude/themes/lumen-hud.json" "$HOME/.claude/themes/lumen-hud-preview.sh"; do
-    if [[ -f "$f" ]]; then run rm -f "$f"; say "removed $f"; fi
+    if [[ -f "$f" ]]; then run rm -f "$f"; did removed remove "$f"; fi
   done
 fi
 

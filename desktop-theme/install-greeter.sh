@@ -103,7 +103,8 @@ if (( UNINSTALL )); then
   fi
   if [[ -d "$THEME_DST" ]]; then say "Removing $THEME_DST"; run rm -rf "$THEME_DST"; fi
   if [[ -d "$WALL_DIR" ]]; then say "Removing $WALL_DIR"; run rm -rf "$WALL_DIR"; fi
-  echo "Done. The change shows the next time the login screen starts (log out, or restart)."
+  if (( DRY )); then echo "Dry run finished; nothing was changed."
+  else echo "Done. The change shows the next time the login screen starts (log out, or restart)."; fi
   exit 0
 fi
 
@@ -138,4 +139,5 @@ set_keys "$CONF" theme-name=Lumen-HUD "icon-theme-name=$ICONS" "background=$WALL
   background-color=#060d14 draw-grid=false draw-user-backgrounds=false
 (( DRY )) || chmod 644 "$CONF"
 
-echo "Done. The new login screen shows the next time it starts (log out, or restart)."
+if (( DRY )); then echo "Dry run finished; nothing was changed."
+else echo "Done. The new login screen shows the next time it starts (log out, or restart)."; fi
