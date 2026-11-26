@@ -2,7 +2,7 @@
 
 This folder holds **Lumen HUD**, a custom look for the user's Linux Mint (Cinnamon) PC: a dark holographic-HUD style with deep navy surfaces, cyan glowing edges and thin lines. It was inspired by sci-fi interfaces but is entirely original. Don't use any film or comic names, logos or branding in it.
 
-Everything here was built and preview-tested in a cloud sandbox (Ubuntu 24.04, Cinnamon 6.0, virtual display). **None of it has been installed on the user's real PC yet.** That is the next job.
+It was first built and preview-tested in a cloud sandbox (Ubuntu 24.04, Cinnamon 6.0, virtual display), then installed and refined on the user's real PC (Linux Mint 22.3, Cinnamon 6.6.9, X11). It's published at https://github.com/emilbolet/lumen-hud-cinnamon (public, GPL-3.0-or-later because it's derived from Mint-Y). See "Current state" at the bottom.
 
 ## What's in this folder
 
@@ -60,7 +60,7 @@ terminal/
 - **Window title bars** (Muffin/Metacity) take their colours from the GTK theme's `@define-color wm_*` values, so `metacity-1/` is just a copy of Mint-Y's.
 - The theme is **dark-only**. `defaults-light.css` for libadwaita/libAdapta is a copy of the dark one.
 - GNOME's own libadwaita apps (for example from Flathub) ignore GTK themes. Mint's own apps use libAdapta and follow the theme.
-- **oh-my-posh:** the config is version 4 and validates against the official schema, but it was **never actually run**. Downloading oh-my-posh was blocked in the sandbox, so its preview image is a hand-drawn mock-up. Run it for real here and fix anything that renders differently. It needs a Nerd Font (the mock-up used JetBrainsMono Nerd Font Mono). The collapsing "transient" prompt only works in zsh, fish, or bash with ble.sh.
+- **oh-my-posh:** the config is version 4 and validates against the official schema. It's now installed and in use on the real PC (oh-my-posh 31.4.0, MesloLGM Nerd Font Mono 10 in the Lumen HUD terminal profile). `terminal/oh-my-posh/preview-oh-my-posh.png` is still the hand-drawn mock-up from the sandbox, where downloading oh-my-posh was blocked. Nobody has recorded a comparison between it and the real output. The collapsing "transient" prompt only works in zsh, fish, or bash with ble.sh.
 - `build.py` needs a checkout of `https://github.com/linuxmint/mint-themes` plus `inkscape`, `optipng` and `pysassc` (from `python3-libsass`). Run it as `python3 src/build.py <mint-themes-dir> <out-dir>`. It takes about a minute, because it re-renders the bitmap assets with Inkscape.
 - **Lock screen** (cinnamon-screensaver 6.6.3, tested in Xephyr on the real PC): it uses the GTK theme's CSS only if that CSS contains `.csstage`, and then skips its own fallback `/usr/share/cinnamon-screensaver/cinnamon-screensaver.css` entirely. So `screensaver_hud.css` must cover every class in that fallback. Its lookup uses the `gtk-theme-name` setting, so `GTK_THEME=` doesn't trigger it in a test. Use a temporary `XDG_CONFIG_HOME` with `gtk-3.0/settings.ini` instead, plus `dbus-run-session` and `cinnamon-screensaver-command -l` on a Xephyr display. The user's PC has a fingerprint reader, so the password field only appears after the fingerprint prompt (about 30 s in the test). Selectors start with `window.csstage` and use `:not(.flat)` chains to beat the general button rules in `gtk3_hud.scss`.
 - **Login screen** (slick-greeter 2.2.6): it runs as `lightdm`, and the user's home folder is mode 750, so the theme and wallpaper must be in `/usr/share` (`install-greeter.sh`). Most of it is drawn in Vala/cairo with fixed colours: the top-bar fill (blurred wallpaper + 55% grey), the login box fill and border, and the white name label (`override_color` beats theme CSS). Themeable widgets carry the class `.lightdm`. The top bar is 24px tall inside a 32px GtkEventBox (CSS node `widget`). Inset box-shadows don't paint on that box but borders do, hence the 8px gradient `border-image`. Rows and top-bar items have no hover state. Test without root: `unshare -rm`, bind-mount scratch dirs over `/etc/lightdm` (and `/usr/share/themes`, `/usr/share/backgrounds` to test the script), `GSETTINGS_BACKEND=memory` (it writes conf values into gsettings), then `slick-greeter --test-mode` on Xephyr. That shows fake users on 800x600 + 640x480 monitors. With `--test-mode`, ~/.themes takes precedence over /usr/share/themes, so set a throwaway HOME.
@@ -72,13 +72,32 @@ terminal/
   - Writing the settings JSON doesn't reload settings. Cinnamon only re-reads them on the DBus call `org.Cinnamon.updateSetting(uuid, instance, key, value)`, the one its Settings dialog uses.
   - `org.Cinnamon.Eval` over DBus works for inspecting the stage.
 
-## Next steps (in order)
+## Current state (2026-11-26)
 
-1. **Install the desktop theme:** run `desktop-theme/install.sh --apply` (copies to `~/.themes/Lumen-HUD`, wallpaper to `~/Pictures`, sets the Cinnamon/GTK/window-border themes). Suggest the icon theme Mint-Y-Aqua.
-2. **Terminal:** run `terminal/gnome-terminal.sh --default` (22% transparency by default).
-3. **Transparent panels:** if the user wants it, install the extension from System Settings → Extensions, then turn on "Use current theme styles".
-4. **oh-my-posh:** install it (`curl -s https://ohmyposh.dev/install.sh | bash -s`), install a Nerd Font (`oh-my-posh font install JetBrainsMono`), set that font in the Lumen HUD terminal profile, copy the theme to `~/.config/oh-my-posh/`, and add the init line to `~/.bashrc`. Then check that it renders like `terminal/oh-my-posh/preview-oh-my-posh.png`.
-5. **Claude Code theme:** follow `terminal/claude-code-prompt.md`.
-6. Check everything on the real desktop. The user's Mint (likely 22.3, Cinnamon 6.6) is newer than the test environment. If a Cinnamon element looks off, check the selectors in `cinnamon_hud.scss` against the current Mint-Y source.
+Installed on the user's PC:
+- Desktop theme Lumen-HUD for GTK, window borders and Cinnamon, the wallpaper, and Mint-Y-Aqua icons.
+- The lock-screen styling, which is part of the GTK3 CSS.
+- The animated wallpaper extension.
+- transparent-panels@germanfr set to semi-transparent, with "Use current theme styles" on.
+- The Lumen HUD GNOME Terminal profile, as the default at 22% transparency.
+- The oh-my-posh prompt (`~/.config/ohmyposh/lumen-hud.omp.json`; the line in `~/.bashrc` was backed up first).
+- The Claude Code theme `custom:lumen-hud`.
+- The login screen (`install-greeter.sh`): `/etc/lightdm/slick-greeter.conf` didn't exist before, so a `.lumen-hud-none` marker records that.
 
-Always ask before changing system-wide settings or editing shell startup files. Back up `~/.bashrc` before adding the oh-my-posh line.
+`./uninstall.sh --dry-run` finds all of the above.
+
+Still to check (the user hadn't logged out yet when this was written):
+1. The lock screen on the real desktop. The running screensaver had loaded the theme before the lock-screen CSS was added, so it only shows after a fresh login.
+2. The login screen on the real desktop. It has so far only been seen in `slick-greeter --test-mode`.
+3. That oh-my-posh renders like the mock-up preview. Replace the mock-up with a real screenshot if they differ.
+4. Optional: the panel on all four screen edges (Cinnamon Spices asks for this).
+
+Open questions if it's ever submitted to Cinnamon Spices (nothing has been asked yet):
+- The themes repo is labelled GPL-2.0, but this theme is GPL-3.0-or-later because it's derived from Mint-Y.
+- Whether `gtk-3.0`, `gtk-4.0` and `metacity-1` folders are allowed in a Spices theme.
+- Spices themes may not include wallpapers.
+- `index.theme` sets `CursorTheme=Bibata-Modern-Classic`, which isn't installed on a stock Mint.
+- The extension ID should become `name@github-user`.
+Only the desktop theme and the extension would fit on Spices. The login screen, terminal and prompt pieces stay in this repo.
+
+Always ask before changing system-wide settings or editing shell startup files. Back up `~/.bashrc` before editing it.
