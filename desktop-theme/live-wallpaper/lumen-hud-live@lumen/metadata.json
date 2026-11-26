@@ -1,0 +1,7 @@
+{
+    "uuid": "lumen-hud-live@lumen",
+    "name": "Lumen HUD Live Wallpaper",
+    "description": "Animated Lumen HUD background: rotating rings, a pulsing core and a radar sweep, drawn under your desktop icons and windows.",
+    "version": "1.0",
+    "cinnamon-version": ["6.0", "6.2", "6.4", "6.6"]
+}

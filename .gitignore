@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+# build.py work folder (python3 src/build.py <mint-themes> <out-dir> creates <out-dir>/_work)
+_work/
+# editor / OS clutter
+*~
+.*.swp
+.DS_Store
+# local Claude Code settings
+.claude/settings.local.json

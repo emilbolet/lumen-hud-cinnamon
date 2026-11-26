@@ -1,0 +1,124 @@
+// ============================================================
+//  Lumen HUD — holographic overrides (GTK 4)
+// ============================================================
+
+$hud:        $accent_color;
+$hud_bright: lighten($accent_color, 22%);
+$hud_line:   transparentize($accent_color, 0.62);
+$hud_faint:  transparentize($accent_color, 0.86);
+$hud_glow:   transparentize($accent_color, 0.55);
+
+headerbar {
+  border-bottom: 1px solid $hud_line;
+  box-shadow: inset 0 -1px $hud_faint;
+
+  .title {
+    color: $hud_bright;
+    letter-spacing: 2px;
+    font-weight: bold;
+  }
+  .subtitle {
+    color: transparentize($hud_bright, 0.35);
+    letter-spacing: 1px;
+  }
+}
+
+button:not(.flat):not(.titlebutton) {
+  border-color: $hud_line;
+  border-radius: 3px;
+}
+button:hover:not(:disabled) {
+  box-shadow: inset 0 0 6px $hud_faint, 0 0 5px $hud_glow;
+  color: $hud_bright;
+}
+button:checked,
+button:active {
+  background-color: transparentize($hud, 0.78);
+  color: $hud_bright;
+}
+button.suggested-action {
+  background-color: transparentize($hud, 0.8);
+  border-color: $hud;
+  color: $hud_bright;
+  &:hover { background-color: transparentize($hud, 0.68); }
+}
+
+entry, spinbutton, searchbar entry {
+  border-radius: 3px;
+  &:focus-within {
+    box-shadow: inset 0 0 0 1px $hud_faint, 0 0 6px $hud_glow;
+  }
+}
+
+progressbar > trough > progress,
+scale > trough > highlight,
+levelbar block.filled,
+levelbar block.high {
+  background-color: $hud;
+  box-shadow: 0 0 6px $hud_glow;
+}
+scale > trough > slider {
+  border: 1px solid $hud;
+  box-shadow: 0 0 6px $hud_glow;
+}
+spinner { color: $hud; }
+
+scrollbar > range > trough > slider,
+scrollbar slider {
+  background-color: transparentize($hud, 0.6);
+  &:hover { background-color: transparentize($hud, 0.35); }
+  &:active { background-color: $hud; }
+}
+
+notebook > header tab:checked {
+  box-shadow: inset 0 -2px $hud;
+  color: $hud_bright;
+}
+notebook > header.bottom tab:checked { box-shadow: inset 0 2px $hud; }
+notebook > header.left tab:checked { box-shadow: inset -2px 0 $hud; }
+notebook > header.right tab:checked { box-shadow: inset 2px 0 $hud; }
+
+stackswitcher button:checked { box-shadow: inset 0 -2px $hud; }
+
+row:selected,
+.view:selected,
+gridview > child:selected {
+  box-shadow: inset 3px 0 $hud;
+}
+
+popover > contents,
+popover.menu > contents {
+  border: 1px solid $hud_line;
+}
+popover modelbutton:hover,
+popover.menu modelbutton:hover {
+  background-color: transparentize($hud, 0.82);
+  color: $hud_bright;
+}
+tooltip.background,
+tooltip {
+  border: 1px solid $hud_line;
+  border-radius: 3px;
+}
+
+window.csd {
+  box-shadow: 0 0 0 1px $hud_line, 0 3px 12px 1px rgba(0, 0, 0, 0.6), 0 0 14px transparentize($hud, 0.82);
+  &:backdrop {
+    box-shadow: 0 0 0 1px transparentize($hud, 0.82), 0 3px 9px 1px rgba(0, 0, 0, 0.5);
+  }
+  &.maximized, &.fullscreen, &.tiled, &.tiled-top, &.tiled-left, &.tiled-right, &.tiled-bottom {
+    box-shadow: none;
+  }
+}
+
+// ---- Destructive actions: outlined warning red instead of a solid block
+button.destructive-action {
+  background-color: transparentize($destructive_color, 0.82);
+  border-color: $destructive_color;
+  color: lighten($destructive_color, 18%);
+  &:hover {
+    background-color: transparentize($destructive_color, 0.7);
+    box-shadow: 0 0 6px transparentize($destructive_color, 0.5);
+    color: #ffffff;
+  }
+}

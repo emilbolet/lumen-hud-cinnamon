@@ -1,0 +1,156 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "version": 4,
+  "final_space": true,
+  "console_title_template": "{{ .Folder }} · {{ .Shell }}",
+  "palette": {
+    "accent": "#00c8f0",
+    "accent_bright": "#4fe3ff",
+    "text": "#d4f1fb",
+    "dim": "#7fa9b8",
+    "line": "#2b5568",
+    "ok": "#3ddc97",
+    "warn": "#ffb020",
+    "error": "#ff4d5e",
+    "git_sync": "#b98aff",
+    "lang": "#6fb0ff"
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "type": "os",
+          "style": "plain",
+          "foreground": "p:accent",
+          "template": "<#2b5568>╭─[</>{{ .Icon }} "
+        },
+        {
+          "type": "session",
+          "style": "plain",
+          "foreground": "p:text",
+          "foreground_templates": [
+            "{{ if .Root }}p:error{{ end }}"
+          ],
+          "template": "{{ .UserName }}{{ if .SSHSession }}<#7fa9b8>@{{ .HostName }}</>{{ end }}<#2b5568>]</>"
+        },
+        {
+          "type": "path",
+          "style": "plain",
+          "foreground": "p:accent_bright",
+          "template": "<#2b5568>─[</> {{ .Path }}<#2b5568>]</>",
+          "options": {
+            "style": "agnoster_short",
+            "max_depth": 3,
+            "home_icon": "~",
+            "folder_separator_icon": "<#7fa9b8>/</>"
+          }
+        },
+        {
+          "type": "git",
+          "style": "plain",
+          "foreground": "p:ok",
+          "foreground_templates": [
+            "{{ if or (.Working.Changed) (.Staging.Changed) }}p:warn{{ end }}",
+            "{{ if or (gt .Ahead 0) (gt .Behind 0) }}p:git_sync{{ end }}"
+          ],
+          "template": "<#2b5568>─[</>{{ .UpstreamIcon }}{{ .HEAD }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} <#ffb020> {{ .Working.String }}</>{{ end }}{{ if .Staging.Changed }} <#3ddc97> {{ .Staging.String }}</>{{ end }}<#2b5568>]</>",
+          "options": {
+            "branch_icon": " ",
+            "github_icon": " ",
+            "gitlab_icon": " ",
+            "git_icon": " ",
+            "branch_identical_icon": "",
+            "branch_ahead_icon": "↑",
+            "branch_behind_icon": "↓"
+          }
+        },
+        {
+          "type": "python",
+          "style": "plain",
+          "foreground": "p:lang",
+          "template": "<#2b5568>─[</> {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ if .Venv }} <#7fa9b8>({{ .Venv }})</>{{ end }}{{ end }}<#2b5568>]</>",
+          "options": {
+            "display_default": false
+          }
+        },
+        {
+          "type": "node",
+          "style": "plain",
+          "foreground": "p:ok",
+          "template": "<#2b5568>─[</> {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#2b5568>]</>"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "right",
+      "filler": "<#163246>─</>",
+      "overflow": "hide",
+      "segments": [
+        {
+          "type": "executiontime",
+          "style": "plain",
+          "foreground": "p:dim",
+          "template": "<#2b5568>[</> {{ .FormattedMs }}<#2b5568>]─</>",
+          "options": {
+            "threshold": 2000,
+            "style": "austin"
+          }
+        },
+        {
+          "type": "status",
+          "style": "plain",
+          "foreground": "p:ok",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}p:error{{ end }}"
+          ],
+          "template": "<#2b5568>[</>{{ if gt .Code 0 }} {{ .Code }}{{ else }}{{ end }}<#2b5568>]─</>",
+          "options": {
+            "always_enabled": true
+          }
+        },
+        {
+          "type": "time",
+          "style": "plain",
+          "foreground": "p:accent",
+          "template": "<#2b5568>[</>{{ .CurrentDate | date .Format }}<#2b5568>]─╮</>",
+          "options": {
+            "time_format": "15:04:05"
+          }
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "type": "status",
+          "style": "plain",
+          "foreground": "p:accent",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}p:error{{ end }}"
+          ],
+          "template": "<#2b5568>╰─</>❯",
+          "options": {
+            "always_enabled": true
+          }
+        }
+      ]
+    }
+  ],
+  "transient_prompt": {
+    "foreground": "p:accent",
+    "foreground_templates": [
+      "{{ if gt .Code 0 }}p:error{{ end }}"
+    ],
+    "template": "<#7fa9b8>{{ .Folder }}</> ❯ "
+  },
+  "secondary_prompt": {
+    "foreground": "p:accent",
+    "template": "<#2b5568>  ─</>❯ "
+  }
+}

@@ -1,0 +1,169 @@
+// ============================================================
+//  Lumen HUD — holographic overrides (Cinnamon shell)
+// ============================================================
+
+$hud:        $accent_color;
+$hud_bright: lighten($accent_color, 22%);
+$hud_line:   transparentize($accent_color, 0.55);
+$hud_faint:  transparentize($accent_color, 0.85);
+$hud_glow:   transparentize($accent_color, 0.7);
+
+// ---- Panel: translucent deep-navy strip with a lit edge
+.panel {
+  &-top, &-bottom, &-left, &-right {
+    color: $panel_fg;
+    background-color: transparentize($panel_bg, 0.08);
+  }
+  &-bottom { border-top: 1px solid $hud_line; box-shadow: 0 -2px 10px 0 $hud_glow; }
+  &-top    { border-bottom: 1px solid $hud_line; box-shadow: 0 2px 10px 0 $hud_glow; }
+  &-left   { border-right: 1px solid $hud_line; box-shadow: 2px 0 10px 0 $hud_glow; }
+  &-right  { border-left: 1px solid $hud_line; box-shadow: -2px 0 10px 0 $hud_glow; }
+}
+
+// Panel applet text (clock etc.)
+.applet-label {
+  color: $hud_bright;
+  letter-spacing: 1px;
+}
+.applet-box:hover,
+.applet-box:checked {
+  background-color: $hud_faint;
+}
+
+// Window list: active app gets a beam; hovered gets a faint wash
+.grouped-window-list-item-box,
+.window-list-item-box {
+  &:hover, &:focus { background-color: $hud_faint; }
+  &:active, &:checked {
+    border-color: $hud;
+    background-color: transparentize($hud, 0.9);
+  }
+}
+
+// ---- Menus and popups: hairline frame + soft glow
+.menu {
+  border: 1px solid $hud_line;
+  box-shadow: 0 0 12px 0 $hud_glow;
+}
+.popup-menu-item {
+  &:active {
+    color: $hud_bright;
+    background-color: transparentize($hud, 0.84);
+  }
+}
+.menu-application-button-selected,
+.menu-category-button-selected {
+  color: $hud_bright;
+  background-color: transparentize($hud, 0.84);
+  border-radius: $radius;
+}
+#menu-search-entry {
+  border: 1px solid $hud_line;
+  &:focus { border-color: $hud; }
+}
+
+// ---- Switcher (Alt-Tab), OSDs, notifications, tooltips
+.switcher-list,
+.osd-window,
+.info-osd,
+.notification,
+#notification {
+  border: 1px solid $hud_line;
+  box-shadow: 0 0 14px 0 $hud_glow;
+}
+.switcher-list .item-box:selected,
+.switcher-list .item-box:outlined {
+  border: 1px solid $hud;
+  background-color: transparentize($hud, 0.85);
+}
+.tooltip {
+  border: 1px solid $hud_line;
+  color: $hud_bright;
+}
+.level-bar,
+.osd-window .level-bar {
+  background-color: $hud;
+}
+
+// ---- Calendar: today gets the target ring
+.calendar-today {
+  border: 1px solid $hud;
+  color: $hud_bright;
+}
+
+// ---- Workspace switcher buttons
+.workspace-button:outlined {
+  border-color: $hud;
+  color: $hud_bright;
+  background-color: transparentize($hud, 0.85);
+}
+
+// ============================================================
+//  Transparent panels extension (transparent-panels@germanfr)
+//  Used when "Use current theme styles" is on in its settings.
+//  The extension adds these classes only when no window is maximized.
+// ============================================================
+
+$tp_fade: rgba(3, 8, 13, 0.78);   // navy used for the shadow fade
+$tp_semi: rgba(5, 12, 19, 0.55);  // navy used for semi-transparent
+
+// Shared: drop the solid fill, keep the HUD feel
+.panel-transparent,
+.panel-transparent-with-shadow,
+.panel-semi-transparent {
+  background-gradient-direction: none;
+  background-color: transparent;
+  #panelLeft, #panelCenter, #panelRight { background-color: transparent; }
+
+  // Panel text glows a little so it reads over the wallpaper
+  .applet-label { text-shadow: 0 0 6px transparentize($hud, 0.45); }
+}
+
+// 1. Fully transparent: just a faint floating scan-line, no glow
+.panel-transparent {
+  &.panel-bottom { border-top: 1px solid transparentize($hud, 0.78); box-shadow: none; }
+  &.panel-top    { border-bottom: 1px solid transparentize($hud, 0.78); box-shadow: none; }
+  &.panel-left   { border-right: 1px solid transparentize($hud, 0.78); box-shadow: none; }
+  &.panel-right  { border-left: 1px solid transparentize($hud, 0.78); box-shadow: none; }
+}
+
+// 2. Transparent with shadow: a navy fade toward the screen edge plus the lit line
+.panel-transparent-with-shadow {
+  &.panel-bottom {
+    background-gradient-direction: vertical;
+    background-gradient-start: transparent;
+    background-gradient-end: $tp_fade;
+    border-top: 1px solid transparentize($hud, 0.65);
+    box-shadow: none;
+  }
+  &.panel-top {
+    background-gradient-direction: vertical;
+    background-gradient-start: $tp_fade;
+    background-gradient-end: transparent;
+    border-bottom: 1px solid transparentize($hud, 0.65);
+    box-shadow: none;
+  }
+  &.panel-left {
+    background-gradient-direction: horizontal;
+    background-gradient-start: $tp_fade;
+    background-gradient-end: transparent;
+    border-right: 1px solid transparentize($hud, 0.65);
+    box-shadow: none;
+  }
+  &.panel-right {
+    background-gradient-direction: horizontal;
+    background-gradient-start: transparent;
+    background-gradient-end: $tp_fade;
+    border-left: 1px solid transparentize($hud, 0.65);
+    box-shadow: none;
+  }
+}
+
+// 3. Semi-transparent: tinted glass, lit edge and glow kept
+.panel-semi-transparent {
+  background-color: $tp_semi;
+  &.panel-bottom { border-top: 1px solid $hud_line; box-shadow: 0 -2px 10px 0 $hud_glow; }
+  &.panel-top    { border-bottom: 1px solid $hud_line; box-shadow: 0 2px 10px 0 $hud_glow; }
+  &.panel-left   { border-right: 1px solid $hud_line; box-shadow: 2px 0 10px 0 $hud_glow; }
+  &.panel-right  { border-left: 1px solid $hud_line; box-shadow: -2px 0 10px 0 $hud_glow; }
+}

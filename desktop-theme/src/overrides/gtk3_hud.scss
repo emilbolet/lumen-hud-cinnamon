@@ -1,0 +1,145 @@
+// ============================================================
+//  Lumen HUD — holographic overrides (GTK 3)
+//  Loaded last, on top of the Mint-Y dark base.
+// ============================================================
+
+$hud:        $accent_color;
+$hud_bright: lighten($accent_color, 22%);
+$hud_line:   transparentize($accent_color, 0.62);
+$hud_faint:  transparentize($accent_color, 0.86);
+$hud_glow:   transparentize($accent_color, 0.55);
+
+// ---- Title bars: thin luminous baseline, spaced-out titles
+headerbar,
+.titlebar:not(headerbar) {
+  border-bottom: 1px solid $hud_line;
+  box-shadow: inset 0 -1px $hud_faint;
+
+  .title {
+    color: $hud_bright;
+    letter-spacing: 2px;
+    font-weight: bold;
+  }
+  .subtitle {
+    color: transparentize($hud_bright, 0.35);
+    letter-spacing: 1px;
+  }
+}
+
+// ---- Buttons: outlined, glow on hover
+button:not(.flat):not(.titlebutton):not(.sidebar-button) {
+  border-color: $hud_line;
+  border-radius: 3px;
+}
+button:hover:not(:disabled) {
+  border-color: transparentize($hud, 0.25);
+  box-shadow: inset 0 0 6px $hud_faint, 0 0 5px $hud_glow;
+  color: $hud_bright;
+}
+button:checked:not(.titlebutton),
+button:active:not(.titlebutton) {
+  background-color: transparentize($hud, 0.78);
+  border-color: $hud;
+  color: $hud_bright;
+}
+button.suggested-action {
+  background-color: transparentize($hud, 0.8);
+  border-color: $hud;
+  color: $hud_bright;
+  &:hover { background-color: transparentize($hud, 0.68); }
+}
+
+// ---- Entries: dark wells with a lit edge on focus
+entry {
+  border-color: $hud_line;
+  border-radius: 3px;
+  &:focus {
+    border-color: $hud;
+    box-shadow: inset 0 0 0 1px $hud_faint, 0 0 6px $hud_glow;
+  }
+}
+
+// ---- Progress / sliders / levels: bright cyan beams
+progressbar > trough > progress,
+scale trough highlight,
+levelbar block.filled,
+levelbar block.high {
+  background-color: $hud;
+  border-color: $hud;
+  box-shadow: 0 0 6px $hud_glow;
+}
+scale trough slider {
+  border: 1px solid $hud;
+  background-color: $base_color;
+  box-shadow: 0 0 6px $hud_glow;
+}
+spinner { color: $hud; }
+
+// ---- Scrollbars
+scrollbar slider {
+  background-color: transparentize($hud, 0.6);
+  &:hover { background-color: transparentize($hud, 0.35); }
+  &:active { background-color: $hud; }
+}
+
+// ---- Tabs: underline the active tab like a targeting bar
+notebook > header tab:checked {
+  box-shadow: inset 0 -2px $hud;
+  color: $hud_bright;
+}
+notebook > header.bottom tab:checked { box-shadow: inset 0 2px $hud; }
+notebook > header.left tab:checked { box-shadow: inset -2px 0 $hud; }
+notebook > header.right tab:checked { box-shadow: inset 2px 0 $hud; }
+
+stackswitcher button:checked,
+.stack-switcher button:checked {
+  box-shadow: inset 0 -2px $hud;
+}
+
+// ---- Views and selections
+row:selected,
+treeview.view:selected,
+.view:selected,
+iconview:selected {
+  box-shadow: inset 3px 0 $hud;
+}
+
+// ---- Floating surfaces: hairline frame + faint glow
+menu, .menu, .context-menu,
+popover.background,
+.csd menu {
+  border: 1px solid $hud_line;
+}
+menuitem:hover {
+  background-color: transparentize($hud, 0.82);
+  color: $hud_bright;
+  box-shadow: inset 2px 0 $hud;
+}
+tooltip.background,
+tooltip {
+  border: 1px solid $hud_line;
+  border-radius: 3px;
+}
+
+// ---- Window frame (client-side decorations)
+decoration {
+  box-shadow: 0 0 0 1px $hud_line, 0 3px 12px 1px rgba(0, 0, 0, 0.6), 0 0 14px transparentize($hud, 0.82);
+}
+decoration:backdrop {
+  box-shadow: 0 0 0 1px transparentize($hud, 0.82), 0 3px 9px 1px rgba(0, 0, 0, 0.5);
+}
+
+// ---- Links
+*:link, button.link:link, button.link:link > label { color: $link_color; }
+
+// ---- Destructive actions: outlined warning red instead of a solid block
+button.destructive-action {
+  background-color: transparentize($destructive_color, 0.82);
+  border-color: $destructive_color;
+  color: lighten($destructive_color, 18%);
+  &:hover {
+    background-color: transparentize($destructive_color, 0.7);
+    box-shadow: 0 0 6px transparentize($destructive_color, 0.5);
+    color: #ffffff;
+  }
+}

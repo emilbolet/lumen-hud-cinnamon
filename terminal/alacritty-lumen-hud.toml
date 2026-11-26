@@ -1,0 +1,39 @@
+# Lumen HUD for Alacritty — add to ~/.config/alacritty/alacritty.toml with:
+#   [general]
+#   import = ["~/.config/alacritty/lumen-hud.toml"]
+
+[colors.primary]
+background = "#060d14"
+foreground = "#d4f1fb"
+
+[colors.cursor]
+cursor = "#00c8f0"
+text = "#060d14"
+
+[colors.selection]
+background = "#0b6a87"
+text = "#ffffff"
+
+[colors.normal]
+black = "#0f2130"
+red = "#ff4d5e"
+green = "#3ddc97"
+yellow = "#ffb020"
+blue = "#2e8bff"
+magenta = "#b98aff"
+cyan = "#00c8f0"
+white = "#b8d8e4"
+
+[colors.bright]
+black = "#2b5568"
+red = "#ff7a86"
+green = "#6ff0b6"
+yellow = "#ffc95c"
+blue = "#6fb0ff"
+magenta = "#d2b3ff"
+cyan = "#4fe3ff"
+white = "#e6f9ff"
+
+[window]
+opacity = 0.80  # 1.0 = solid; 0.75–0.85 keeps text readable
+padding = { x = 10, y = 8 }

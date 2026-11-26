@@ -1,0 +1,153 @@
+/* ============================================================
+   Lumen HUD: login screen (LightDM Slick Greeter)
+
+   Slick Greeter tags its widgets with the class "lightdm" and runs
+   with whatever GTK theme /etc/lightdm/slick-greeter.conf names
+   (install-greeter.sh sets theme-name=Lumen-HUD). Mint-Y already
+   has window.background.lightdm rules; these come later in the
+   file and override them.
+
+   Several parts are drawn by the greeter in code and can't be
+   themed: the grey translucent fill of the top bar and the login
+   box, the login box's grey border, the white user-name label and
+   the shutdown dialog.
+
+   Plain CSS, appended to the GTK 3 CSS by build.py.
+   ============================================================ */
+
+/* ---- Top bar: its fill is drawn in code (blurred wallpaper + 55% grey)
+   and can't be changed. It is a fixed 24px tall inside a 32px GtkEventBox
+   (CSS node "widget", first child of the login column) whose bottom 8px
+   hold a drop shadow. An 8px bottom border-image on that box draws a cyan
+   line right under the bar that fades into a glow. (Inset box-shadows
+   don't paint on this box; borders do.) */
+window.background.lightdm box > widget.lightdm:first-child {
+  border-style: solid;
+  border-width: 0 0 8px 0;
+  border-color: transparent;
+  border-image: linear-gradient(to bottom,
+                  transparent 75%,
+                  rgba(0, 200, 240, 0.7) 75%,
+                  rgba(0, 200, 240, 0.7) 78.125%,
+                  rgba(0, 200, 240, 0.22) 81.25%,
+                  transparent 100%) 0 0 8 0 / 0 0 8px 0 stretch;
+}
+
+window.background.lightdm menubar {
+  color: #d4f1fb;
+}
+
+window.background.lightdm menubar > menuitem {
+  padding: 0 7px;
+  color: #d4f1fb;
+}
+
+window.background.lightdm menubar > menuitem label,
+window.background.lightdm menubar > menuitem image {
+  color: #d4f1fb;
+}
+
+window.background.lightdm menubar > menuitem:hover {
+  background-color: rgba(0, 200, 240, 0.16);
+  box-shadow: inset 0 -2px #00c8f0;
+}
+
+window.background.lightdm menubar > menuitem:hover label,
+window.background.lightdm menubar > menuitem:hover image {
+  color: #4fe3ff;
+}
+
+/* ---- User list rows and toggle buttons */
+window.background.lightdm button,
+window.background.lightdm button.toggle-button {
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: #d4f1fb;
+  text-shadow: none;
+}
+
+window.background.lightdm button:hover,
+window.background.lightdm button.toggle-button:hover {
+  border-color: rgba(0, 200, 240, 0.4);
+  background-color: rgba(0, 200, 240, 0.1);
+  box-shadow: 0 0 6px rgba(0, 200, 240, 0.3);
+  color: #4fe3ff;
+}
+
+window.background.lightdm button:active,
+window.background.lightdm button.selected,
+window.background.lightdm button.toggle-button:active,
+window.background.lightdm button.toggle-button.selected {
+  border-color: rgba(0, 200, 240, 0.55);
+  background-color: rgba(0, 200, 240, 0.2);
+  box-shadow: inset 3px 0 #00c8f0, 0 0 8px rgba(0, 200, 240, 0.35);
+  color: #ffffff;
+}
+
+/* Session chooser button next to the user name */
+window.background.lightdm button.flat.option-button {
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background-color: transparent;
+  box-shadow: none;
+  color: #7fa9b8;
+}
+
+window.background.lightdm button.flat.option-button:hover {
+  border-color: rgba(0, 200, 240, 0.6);
+  background-color: rgba(0, 200, 240, 0.12);
+  box-shadow: 0 0 8px rgba(0, 200, 240, 0.45);
+  color: #4fe3ff;
+}
+
+window.background.lightdm button.flat.option-button:active {
+  border-color: #00c8f0;
+  background-color: rgba(0, 200, 240, 0.25);
+  color: #ffffff;
+}
+
+/* ---- Password / user-name field */
+window.background.lightdm entry {
+  background-image: none;
+  border-image: none;
+  background-color: rgba(6, 13, 20, 0.8);
+  border: 1px solid rgba(0, 200, 240, 0.45);
+  border-radius: 2px;
+  padding: 7px;
+  color: #d4f1fb;
+  caret-color: #4fe3ff;
+  text-shadow: none;
+  box-shadow: none;
+}
+
+window.background.lightdm entry:focus {
+  border-color: #00c8f0;
+  box-shadow: inset 0 0 0 1px rgba(0, 200, 240, 0.14), 0 0 10px rgba(0, 200, 240, 0.5);
+  color: #d4f1fb;
+}
+
+window.background.lightdm entry selection,
+window.background.lightdm entry:selected {
+  background-color: #0b6a87;
+  color: #ffffff;
+}
+
+window.background.lightdm entry image {
+  color: #4fe3ff;
+}
+
+/* ---- Session / manual-login combo boxes */
+window.background.lightdm .lightdm-combo {
+  border-radius: 2px;
+  background-color: transparent;
+  color: #d4f1fb;
+}
+
+window.background.lightdm combobox button,
+window.background.lightdm combobox.lightdm-combo button {
+  border: 1px solid rgba(0, 200, 240, 0.45);
+  background-color: rgba(6, 13, 20, 0.8);
+}

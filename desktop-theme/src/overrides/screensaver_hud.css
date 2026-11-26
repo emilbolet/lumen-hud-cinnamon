@@ -1,0 +1,307 @@
+/* ============================================================
+   Lumen HUD: lock screen (cinnamon-screensaver)
+
+   cinnamon-screensaver checks the GTK theme's CSS for ".csstage".
+   If it finds it, it uses the theme's rules and skips its own
+   fallback stylesheet (/usr/share/cinnamon-screensaver/
+   cinnamon-screensaver.css), so every class that file styles is
+   covered here too.
+
+   Plain CSS, appended by build.py after the GTK 3 SCSS is compiled.
+   Selectors start with window.csstage and some repeat :not(.flat)
+   so they beat the general HUD button and entry rules in gtk3_hud.scss.
+
+   The wallpaper behind it is the desktop wallpaper with a 70% black
+   shade painted over it by the screensaver itself.
+   ============================================================ */
+
+window.csstage {
+  background-color: transparent;
+}
+
+/* ---- Clock: large luminous readout */
+window.csstage .clock {
+  color: #4fe3ff;
+  letter-spacing: 4px;
+  text-shadow: 0 0 14px rgba(0, 200, 240, 0.65), 0 0 2px rgba(0, 200, 240, 0.9);
+}
+
+/* ---- Unlock box: user name and status text */
+window.csstage .unlockbox {
+  color: #d4f1fb;
+  font-size: 20px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 8px rgba(0, 200, 240, 0.45);
+}
+
+/* ---- Avatar: square frame with a cyan edge */
+window.csstage .framedimage {
+  border-radius: 2px;
+  border: 2px solid #00c8f0;
+  background-color: rgba(6, 13, 20, 0.6);
+  background-clip: border-box;
+  box-shadow: 0 0 14px rgba(0, 200, 240, 0.55), inset 0 0 8px rgba(0, 200, 240, 0.25);
+}
+
+/* ---- Password field: dark well, lit edge on focus */
+window.csstage entry.passwordentry {
+  font-size: 15px;
+  letter-spacing: 2px;
+  min-height: 24px;   /* + 6px padding top/bottom + 1px borders = 38px */
+  padding-top: 6px;
+  padding-bottom: 6px;
+  color: #d4f1fb;
+  caret-color: #4fe3ff;
+  background-image: none;
+  background-color: rgba(6, 13, 20, 0.78);
+  border: 1px solid rgba(0, 200, 240, 0.4);
+  border-image: none;
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+window.csstage entry.passwordentry:hover {
+  border-color: rgba(0, 200, 240, 0.7);
+  background-color: rgba(11, 22, 34, 0.85);
+  box-shadow: 0 0 6px rgba(0, 200, 240, 0.3);
+}
+
+window.csstage entry.passwordentry:focus,
+window.csstage entry.passwordentry:hover:focus,
+window.csstage entry.passwordentry:active,
+window.csstage entry.passwordentry:active:focus {
+  border-color: #00c8f0;
+  background-color: rgba(6, 13, 20, 0.85);
+  box-shadow: inset 0 0 0 1px rgba(0, 200, 240, 0.14), 0 0 10px rgba(0, 200, 240, 0.5);
+}
+
+window.csstage entry.passwordentry selection {
+  background-color: #0b6a87;
+  color: #ffffff;
+}
+
+/* The bar that fills while the password is checked */
+window.csstage entry.passwordentry progress {
+  margin: 2px;
+  padding: 0;
+  border-radius: 0;
+  border-style: solid;
+  border-width: 0 0 2px;
+  border-color: #4fe3ff;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: 0 2px 6px -2px rgba(0, 200, 240, 0.8);
+}
+
+window.csstage entry.passwordentry progress:focus {
+  background-color: transparent;
+}
+
+window.csstage entry.passwordentry image {
+  color: #7fa9b8;
+}
+
+window.csstage entry.passwordentry image.left {
+  padding-right: 14px;
+}
+
+/* The screensaver uses :backdrop for the keyboard-layout hint text */
+window.csstage entry.passwordentry:backdrop {
+  font-family: monospace;
+  font-size: 14px;
+  color: #00c8f0;
+}
+
+/* ---- Messages */
+window.csstage .auth-message {
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: #ff4d5e;
+  text-shadow: 0 0 8px rgba(255, 77, 94, 0.55);
+}
+
+window.csstage .caps-message {
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: #ffb020;
+  text-shadow: 0 0 8px rgba(255, 176, 32, 0.5);
+}
+
+/* ---- Round buttons (unlock, switch user, media controls) */
+window.csstage button.transparentbutton:not(.flat):not(.titlebutton):not(.sidebar-button) {
+  -gtk-icon-style: requested;
+  /* 38x38 circle. The password field is also 38px tall, so the buttons
+     beside it (which stretch to its height) stay circular. */
+  min-width: 30px;
+  min-height: 30px;
+  padding: 3px;
+  color: #7fa9b8;
+  background-image: none;
+  background-color: rgba(6, 13, 20, 0.7);
+  border: 1px solid rgba(0, 200, 240, 0.4);
+  border-image: none;
+  border-radius: 19px;
+  -gtk-outline-radius: 19px;
+  outline-color: transparent;
+  box-shadow: none;
+}
+
+window.csstage button.transparentbutton image {
+  color: #7fa9b8;
+}
+
+window.csstage button.transparentbutton:not(.flat):not(.titlebutton):not(.sidebar-button):hover {
+  color: #4fe3ff;
+  background-color: rgba(0, 200, 240, 0.12);
+  border-color: rgba(0, 200, 240, 0.8);
+  box-shadow: 0 0 8px rgba(0, 200, 240, 0.45);
+}
+
+window.csstage button.transparentbutton:hover image,
+window.csstage button.transparentbutton:focus image,
+window.csstage button.transparentbutton:active image {
+  color: #4fe3ff;
+}
+
+window.csstage button.transparentbutton:not(.flat):not(.titlebutton):not(.sidebar-button):focus,
+window.csstage button.transparentbutton:not(.flat):not(.titlebutton):not(.sidebar-button):hover:focus {
+  border-color: #00c8f0;
+  box-shadow: 0 0 10px rgba(0, 200, 240, 0.5);
+}
+
+window.csstage button.transparentbutton:not(.flat):not(.titlebutton):not(.sidebar-button):active,
+window.csstage button.transparentbutton:not(.flat):not(.titlebutton):not(.sidebar-button):active:focus {
+  background-color: rgba(0, 200, 240, 0.22);
+  border-color: #4fe3ff;
+  box-shadow: 0 0 12px rgba(0, 200, 240, 0.6);
+}
+
+window.csstage button.transparentbutton:disabled image {
+  color: #163246;
+}
+
+/* ---- Top-corner panels (media on the left, info on the right) */
+window.csstage .toppanel {
+  color: #d4f1fb;
+  border-style: solid;
+  border-color: rgba(0, 200, 240, 0.35);
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, rgba(6, 13, 20, 0.75), rgba(6, 13, 20, 0.35));
+}
+
+window.csstage .audiopanel {
+  border-width: 0 1px 1px 0;
+  border-radius: 0 0 6px 0;
+  box-shadow: 2px 2px 10px -4px rgba(0, 200, 240, 0.45);
+}
+
+window.csstage .infopanel {
+  border-width: 0 0 1px 1px;
+  border-radius: 0 0 0 6px;
+  box-shadow: -2px 2px 10px -4px rgba(0, 200, 240, 0.45);
+}
+
+window.csstage .notificationwidget,
+window.csstage .powerwidget {
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #d4f1fb;
+  background-color: transparent;
+  background-image: none;
+  text-shadow: 0 0 6px rgba(0, 200, 240, 0.45);
+  padding: 6px;
+}
+
+window.csstage .powerwidget image,
+window.csstage .notificationwidget image {
+  color: #4fe3ff;
+}
+
+/* ---- Media player: volume and track text */
+window.csstage scale.volumeslider,
+window.csstage .volumeslider {
+  min-height: 24px;
+  min-width: 100px;
+  padding: 3px 0;
+  color: #00c8f0;
+  background-color: rgba(0, 200, 240, 0.1);
+}
+
+window.csstage scale.volumeslider slider {
+  min-height: 24px;
+  min-width: 4px;
+  margin: -9px;
+}
+
+window.csstage .volumeslider:disabled {
+  background-color: rgba(127, 169, 184, 0.3);
+}
+
+window.csstage .trackname {
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: #d4f1fb;
+  text-shadow: 0 0 6px rgba(0, 200, 240, 0.4);
+  background-image: none;
+  background-color: transparent;
+}
+
+window.csstage .albumartist {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #7fa9b8;
+  background-image: none;
+  background-color: transparent;
+}
+
+window.csstage viewport {
+  background-color: transparent;
+  background-image: none;
+}
+
+/* ---- On-screen-keyboard toggle */
+window.csstage button.osk-button:not(.flat):not(.titlebutton):not(.sidebar-button) {
+  -gtk-icon-style: requested;
+  padding: 4px;
+  color: #7fa9b8;
+  background-image: none;
+  background-color: transparent;
+  border: 1px solid rgba(0, 200, 240, 0.4);
+  border-image: none;
+  border-radius: 3px;
+  -gtk-outline-radius: 3px;
+  outline-color: transparent;
+  box-shadow: none;
+}
+
+window.csstage button.osk-button image {
+  color: #7fa9b8;
+}
+
+window.csstage button.osk-button:disabled image {
+  color: #163246;
+}
+
+window.csstage button.osk-button:not(.flat):not(.titlebutton):not(.sidebar-button):hover {
+  color: #4fe3ff;
+  background-color: rgba(0, 200, 240, 0.12);
+  border-color: rgba(0, 200, 240, 0.8);
+  box-shadow: 0 0 8px rgba(0, 200, 240, 0.45);
+}
+
+window.csstage button.osk-button:hover image {
+  color: #4fe3ff;
+}
+
+window.csstage button.osk-button:not(.flat):not(.titlebutton):not(.sidebar-button):focus,
+window.csstage button.osk-button:not(.flat):not(.titlebutton):not(.sidebar-button):active {
+  background-color: rgba(0, 200, 240, 0.22);
+  border-color: #00c8f0;
+  box-shadow: 0 0 10px rgba(0, 200, 240, 0.5);
+}
+
+window.csstage .osk-popover {
+  background-color: #060d14;
+  border: 1px solid rgba(0, 200, 240, 0.4);
+}

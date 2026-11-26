@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Lumen-HUD
+Comment=Dark holographic HUD theme for Cinnamon, built on Mint-Y
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Lumen-HUD
+MetacityTheme=Lumen-HUD
+IconTheme=Mint-Y-Aqua
+CursorTheme=Bibata-Modern-Classic
+ButtonLayout=:minimize,maximize,close
