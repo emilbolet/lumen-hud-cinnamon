@@ -1,0 +1,74 @@
+{
+    "head-look": {
+        "type": "header",
+        "description": "Look"
+    },
+    "scale": {
+        "type": "scale",
+        "default": 1.0,
+        "min": 0.6,
+        "max": 2.0,
+        "step": 0.1,
+        "description": "Size"
+    },
+    "bg-opacity": {
+        "type": "scale",
+        "default": 0.7,
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.05,
+        "description": "Background opacity"
+    },
+    "accent": {
+        "type": "colorchooser",
+        "default": "rgb(0,200,240)",
+        "description": "Accent colour"
+    },
+    "font": {
+        "type": "fontchooser",
+        "default": "Ubuntu 10",
+        "description": "Font (only the family is used; sizes are fixed)"
+    },
+    "head-show": {
+        "type": "header",
+        "description": "Sections"
+    },
+    "show-clock": {
+        "type": "switch",
+        "default": true,
+        "description": "Clock and date"
+    },
+    "show-gauges": {
+        "type": "switch",
+        "default": true,
+        "description": "CPU, memory and disk gauges"
+    },
+    "show-graphs": {
+        "type": "switch",
+        "default": true,
+        "description": "CPU and network graphs"
+    },
+    "show-footer": {
+        "type": "switch",
+        "default": true,
+        "description": "Battery (or load) and uptime"
+    },
+    "head-data": {
+        "type": "header",
+        "description": "Data"
+    },
+    "interval": {
+        "type": "spinbutton",
+        "default": 2,
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "units": "seconds",
+        "description": "Update every"
+    },
+    "disk-path": {
+        "type": "entry",
+        "default": "/",
+        "description": "Disk to show (any folder on it)"
+    }
+}

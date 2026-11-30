@@ -41,7 +41,7 @@ GNOME's own libadwaita apps (for example most "GNOME Circle" apps from Flathub) 
 
 ## Animated wallpaper
 
-Cinnamon can't play animated wallpapers by itself, so Lumen HUD comes with a small Cinnamon extension, **Lumen HUD Live Wallpaper** (`live-wallpaper/lumen-hud-live@lumen`). It draws the HUD wallpaper with moving parts: the rings turn at different speeds and in different directions, the core glow pulses, a faint radar sweep goes round, a dot orbits the outer ring and the readout bars at the left change length. It sits under your desktop icons and windows, like a normal wallpaper.
+Cinnamon can't play animated wallpapers by itself, so Lumen HUD comes with a small Cinnamon extension, **Lumen HUD Live Wallpaper** (`live-wallpaper/lumen-hud-live@lumen`). It draws the HUD wallpaper with moving parts: the rings turn at different speeds and in different directions, the core glow pulses, a faint radar sweep goes round, and a dot orbits the outer ring. It sits under your desktop icons and windows, like a normal wallpaper.
 
 ```bash
 ./install.sh --live      # copies the extension to ~/.local/share/cinnamon/extensions and switches it on
@@ -52,7 +52,7 @@ Or copy the `lumen-hud-live@lumen` folder there yourself and switch it on in **S
 - **Animation speed**
 - **Maximum frame rate**: 20 fps by default. Each frame makes Cinnamon redraw the screen. On a laptop with Intel Iris Xe graphics at 1080p, 20 fps costs about 7% of one CPU core. Use 10 fps to halve that.
 - **Pause while a maximized or fullscreen window covers the screen** (on by default): the animation stops when you can't see it.
-- **Radar sweep** and **readout bars**: switch them off for a calmer background.
+- **Radar sweep**: switch it off for a calmer background.
 
 ### Undoing it
 
@@ -61,6 +61,29 @@ The extension never changes your wallpaper setting, so removing it brings the st
 - **Just pause it:** switch it off in **System Settings → Extensions**. It stays installed, so you can switch it back on later.
 - **Remove it completely:** run `./uninstall-live.sh`. This switches it off and deletes the extension and its saved settings. Your other extensions are left alone. Run `./install.sh --live` to get it back. To remove the whole theme, not just the animated wallpaper, see [Uninstall](#uninstall).
 - **Emergency (desktop won't start properly):** press **Ctrl+Alt+F2**, log in, and run `rm -rf ~/.local/share/cinnamon/extensions/lumen-hud-live@lumen`. Cinnamon skips extensions whose folder is missing. Press **Ctrl+Alt+F7** (or F1) to go back, then log out and in again. The animation is built from SVG layers cut from `wallpaper/lumen-hud-wallpaper.svg`. If you change the wallpaper SVG, run `python3 src/make_live_layers.py` to recreate them.
+
+## System monitor desklet
+
+![Lumen HUD Monitor on the wallpaper](desklet/preview.png)
+
+**Lumen HUD Monitor** (`desklet/lumen-hud-monitor@lumen`) is a desklet: a small panel that sits on the desktop, under your windows. It shows:
+
+- the time and date (12- or 24-hour, following your clock setting)
+- ring gauges for CPU, memory and disk use, with the CPU temperature, memory in GB and free disk space under them
+- graphs of the last 60 updates of CPU load and network speed (download in cyan, upload in violet)
+- the battery level with a charging mark, or the system load on a PC without a battery, and the uptime
+
+The gauges turn amber at 75% and red at 90%.
+
+```bash
+./install.sh --desklet   # copies it to ~/.local/share/cinnamon/desklets and puts it in the empty space at the left of the wallpaper
+```
+
+Or copy the `lumen-hud-monitor@lumen` folder there yourself and add it in **System Settings → Desklets**. Drag it to move it. Right-click it and choose **Configure** to change the size, background opacity, accent colour and font, switch sections off, set how often it updates (every 2 seconds by default) and which disk it shows. You can add more than one, for example one per screen.
+
+It is drawn once per update and costs nothing in between. The network graph counts only real network cards, so Docker bridges, VPNs and the loopback device don't inflate it.
+
+To remove it, right-click it and choose **Remove from desktop**, or run `./uninstall-desklet.sh` to remove every copy along with the desklet itself and its settings.
 
 ## Transparent panels extension
 
@@ -126,7 +149,7 @@ To debug live: run `GTK_DEBUG=interactive nemo` to inspect GTK widgets, and use 
 
 ## Uninstall
 
-`uninstall.sh` in the main project folder (one level up from this one) removes everything Lumen HUD installed: the desktop theme (including the lock screen), the animated wallpaper, the login screen, the Flatpak theme override, the terminal profile, the oh-my-posh prompt and the Claude Code theme. Run it as yourself, not with `sudo`. It asks for your password (or fingerprint) only when it gets to the login screen. Try it with `--dry-run` first. That lists every change without making any:
+`uninstall.sh` in the main project folder (one level up from this one) removes everything Lumen HUD installed: the desktop theme (including the lock screen), the animated wallpaper, the monitor desklet, the login screen, the Flatpak theme override, the terminal profile, the oh-my-posh prompt and the Claude Code theme. Run it as yourself, not with `sudo`. It asks for your password (or fingerprint) only when it gets to the login screen. Try it with `--dry-run` first. That lists every change without making any:
 
 ```bash
 cd ..                      # the main project folder
@@ -140,6 +163,7 @@ What it does:
 |---|---|
 | `desktop` | The GTK, window-border and Cinnamon themes and the wallpaper go back to what you had before (see below). The GNOME copies of the theme settings, which some non-Cinnamon apps read, follow. Only settings still set to Lumen HUD are changed. `~/.themes/Lumen-HUD` (which also holds the lock-screen styling), `~/Pictures/lumen-hud-wallpaper.png` and `~/.config/lumen-hud/` are deleted. |
 | `live` | The animated-wallpaper extension is switched off and removed, the same as `./uninstall-live.sh`. |
+| `desklet` | The monitor desklet is taken off the desktop (every copy) and removed with its settings, the same as `./uninstall-desklet.sh`. |
 | `greeter` | The login screen goes back to how it was: `sudo ./install-greeter.sh --uninstall` restores `/etc/lightdm/slick-greeter.conf` and removes the system-wide theme and wallpaper copies. If you cancel the password prompt, the rest still runs, and it tells you the command to finish later. |
 | `flatpak` | The `GTK_THEME=Lumen-HUD` Flatpak override from [Flatpak apps](#flatpak-apps) is removed, along with the `~/.themes` access added for it. Other overrides are kept. The override file is backed up first, to `~/.local/share/flatpak/overrides/lumen-hud-backup/`. |
 | `terminal` | The "Lumen HUD" GNOME Terminal profile is deleted, and your other profile becomes the default. If Lumen HUD is your only profile, it is kept, because GNOME Terminal needs one. |

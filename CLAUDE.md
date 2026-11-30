@@ -22,6 +22,9 @@ desktop-theme/
                         --live installs + enables the animated-wallpaper extension
   uninstall-live.sh     removes that extension and its settings (tested)
   live-wallpaper/lumen-hud-live@lumen/   Cinnamon extension: animated wallpaper (installed + enabled on the real PC)
+  desklet/lumen-hud-monitor@lumen/       Cinnamon desklet: system monitor (clock, gauges, graphs); install.sh --desklet
+  uninstall-desklet.sh  removes every copy of that desklet and its settings
+  desklet/preview.png   rendered offline from the real desklet.js (generic hostname; see below)
   src/make_live_layers.py  cuts the wallpaper SVG into the extension's layers/*.svg
   wallpaper/            original HUD wallpaper (PNG + SVG source)
   src/build.py          rebuilds the theme from Linux Mint's Mint-Y sources (palette at the top)
@@ -71,6 +74,12 @@ terminal/
   - Avoid St widgets with `box-shadow`: they made *every* stage repaint about 7% of a core more expensive. Use Clutter actors and textures drawn once with cairo or SVG. Cost now: about 7% of one core at 20 fps.
   - Writing the settings JSON doesn't reload settings. Cinnamon only re-reads them on the DBus call `org.Cinnamon.updateSetting(uuid, instance, key, value)`, the one its Settings dialog uses.
   - `org.Cinnamon.Eval` over DBus works for inspecting the stage.
+- **Monitor desklet** (tested on the real PC, Cinnamon 6.6.9):
+  - The `Desklet` base class owns `_header`, `_menu`, `_drag*`, `_uuid`, `_meta` and more. Naming a method `_header` silently replaced it and painting failed, so the drawing methods are all `_draw*`.
+  - Reload after copying new files: `gdbus call --session --dest org.Cinnamon --object-path /org/Cinnamon --method org.Cinnamon.ReloadXlet lumen-hud-monitor@lumen DESKLET`. Errors land in `~/.xsession-errors`.
+  - Everything is one `St.DrawingArea` painted with cairo + PangoCairo. Pango `letter_spacing` is in 1024ths of a *point*, so `_text()` takes px and multiplies by 0.75.
+  - It can be rendered without Cinnamon: run `desklet.js` with `cjs` (gjs isn't installed; Cinnamon's fork is `cjs`) after swapping `imports.gi.St` and `imports.ui.*` for small stubs, and call the repaint handler with a context on a `Cairo.ImageSurface`. Set `host` to something generic before rendering a preview for the repo.
+  - `enabled-desklets` entries are `uuid:id:x:y`; `install.sh` takes the id from `org.cinnamon next-desklet-id` and bumps it.
 
 ## Current state (2026-11-26)
 
@@ -78,6 +87,7 @@ Installed on the user's PC:
 - Desktop theme Lumen-HUD for GTK, window borders and Cinnamon, the wallpaper, and Mint-Y-Aqua icons.
 - The lock-screen styling, which is part of the GTK3 CSS.
 - The animated wallpaper extension.
+- The monitor desklet (added 2026-11-30): `lumen-hud-monitor@lumen:1:108:133`, in the space at the left of the wallpaper. The wallpaper's readout bars and bracket that used to sit there were removed (SVG, PNG, live layers and the extension's bar animation with its `animate-bars` setting), and the new PNG is in `~/Pictures`. `/usr/share/backgrounds/lumen-hud/` (login screen) still has the old one until `sudo ./install-greeter.sh` is re-run. `preview.png` and the thumbnails still show the bars.
 - transparent-panels@germanfr set to semi-transparent, with "Use current theme styles" on.
 - The Lumen HUD GNOME Terminal profile, as the default at 22% transparency.
 - The oh-my-posh prompt (`~/.config/ohmyposh/lumen-hud.omp.json`; the line in `~/.bashrc` was backed up first).

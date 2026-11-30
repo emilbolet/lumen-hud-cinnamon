@@ -45,10 +45,9 @@ def write(name, view, content, wrap_glow=True):
 
 os.makedirs(OUT, exist_ok=True)
 
-# Static base: background, grid, outer ring, inner ring, ticks, crosshair, bracket.
+# Static base: background, grid, outer ring, inner ring, ticks, crosshair.
 bg = [l for l in lines if l.startswith("<rect")]
-static = (pick(r'r="430"') + pick(r'r="120"') + [l for l in pick(r"^<line ") if not l.startswith("<line x1=\"180\"")]
-          + pick(r"^<path d=\"M1160") + pick(r"^<path d=\"M150 270"))
+static = pick(r'r="430"') + pick(r'r="120"') + pick(r"^<line ") + pick(r"^<path d=\"M1160")
 write("base", (0, 0, 2560, 1440), bg + [g_open] + static + ["</g>"], wrap_glow=False)
 
 # Pulsing core glow (no glow filter, it is a soft gradient already).

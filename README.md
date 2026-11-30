@@ -11,6 +11,7 @@ A dark holographic-HUD look for the **Linux Mint Cinnamon** desktop: deep navy s
 | Desktop theme | [`desktop-theme/`](desktop-theme/README.md) | Cinnamon (panel, menu, calendar, Alt-Tab, OSDs, notifications), GTK 3 and GTK 4 apps, window borders, and libAdapta apps. Also styles the **lock screen**. |
 | Wallpaper | `desktop-theme/wallpaper/` | Original HUD wallpaper (PNG plus SVG source). |
 | Animated wallpaper | `desktop-theme/live-wallpaper/` | Cinnamon extension: rotating rings, a pulsing core and a radar sweep under your windows and desktop icons. About 7% of one CPU core at 20 fps. |
+| System monitor | `desktop-theme/desklet/` | Cinnamon desklet: clock, CPU/memory/disk gauges, CPU and network graphs, battery and uptime, drawn in the HUD style. |
 | Login screen | `desktop-theme/install-greeter.sh` | Themes LightDM's Slick Greeter (system-wide, needs sudo). |
 | Terminal | [`terminal/`](terminal/README.md) | GNOME Terminal profile, Alacritty and kitty colour schemes, and an [oh-my-posh prompt](terminal/oh-my-posh/README.md). |
 | Uninstaller | `uninstall.sh` | Removes all of the above and puts your previous look back. |
@@ -27,6 +28,7 @@ Clone or download this repository, then:
 cd desktop-theme
 ./install.sh --apply           # theme + wallpaper, switched on
 ./install.sh --live            # optional: animated wallpaper
+./install.sh --desklet         # optional: system monitor on the desktop
 sudo ./install-greeter.sh      # optional: login screen
 ../terminal/gnome-terminal.sh --default   # optional: terminal profile
 ```

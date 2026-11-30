@@ -7,7 +7,7 @@
 #   --dry-run        only show what would be done; change nothing
 #   --yes            don't ask for confirmation
 #   --only LIST      run only some parts, comma-separated:
-#                      desktop, live, greeter, flatpak, terminal, prompt, claude
+#                      desktop, live, desklet, greeter, flatpak, terminal, prompt, claude
 #   --theme NAME     switch to this theme instead of the one used before
 #                    (for example Mint-Y-Dark-Aqua)
 #   --claude-theme T Claude Code theme to switch back to (default: the one saved
@@ -22,6 +22,8 @@
 #   flatpak   remove the GTK_THEME=Lumen-HUD Flatpak override and the theme-folder
 #             access added for it (backs up the override file first)
 #   live      switch off and remove the animated-wallpaper extension (uninstall-live.sh)
+#   desklet   take the system-monitor desklet off the desktop and remove it
+#             (uninstall-desklet.sh)
 #   greeter   login screen: runs "sudo desktop-theme/install-greeter.sh --uninstall",
 #             which restores /etc/lightdm/slick-greeter.conf and removes
 #             /usr/share/themes/Lumen-HUD and /usr/share/backgrounds/lumen-hud.
@@ -39,7 +41,7 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-DRY=0; YES=0; ONLY="desktop,live,greeter,flatpak,terminal,prompt,claude"; THEME=""; CLAUDE_THEME=""
+DRY=0; YES=0; ONLY="desktop,live,desklet,greeter,flatpak,terminal,prompt,claude"; THEME=""; CLAUDE_THEME=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run) DRY=1 ;;
@@ -47,13 +49,13 @@ while [[ $# -gt 0 ]]; do
     --only) shift; ONLY="${1:-}" ;;
     --theme) shift; THEME="${1:-}" ;;
     --claude-theme) shift; CLAUDE_THEME="${1:-}" ;;
-    -h|--help) sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,38p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $1 (see --help)"; exit 1 ;;
   esac
   shift
 done
 for p in ${ONLY//,/ }; do
-  case "$p" in desktop|live|greeter|flatpak|terminal|prompt|claude) ;; *) echo "Unknown part in --only: $p"; exit 1 ;; esac
+  case "$p" in desktop|live|desklet|greeter|flatpak|terminal|prompt|claude) ;; *) echo "Unknown part in --only: $p"; exit 1 ;; esac
 done
 if [[ $EUID -eq 0 ]]; then
   echo "Run this as yourself, not with sudo: it changes your own settings and asks for"
@@ -147,6 +149,18 @@ if want live; then
      { (( HAVE_GS )) && [[ "$(gsettings get org.cinnamon enabled-extensions)" == *lumen-hud-live@lumen* ]]; }; then
     if (( DRY )); then say "[dry-run] would run desktop-theme/uninstall-live.sh"
     else bash "$HERE/desktop-theme/uninstall-live.sh" | sed 's/^/  /'; fi
+  else
+    say "not installed"
+  fi
+fi
+
+# --- monitor desklet ---------------------------------------------------------
+if want desklet; then
+  echo "Monitor desklet:"
+  if [[ -d "$HOME/.local/share/cinnamon/desklets/lumen-hud-monitor@lumen" ]] || \
+     { (( HAVE_GS )) && [[ "$(gsettings get org.cinnamon enabled-desklets)" == *lumen-hud-monitor@lumen* ]]; }; then
+    if (( DRY )); then say "[dry-run] would run desktop-theme/uninstall-desklet.sh"
+    else bash "$HERE/desktop-theme/uninstall-desklet.sh" | sed 's/^/  /'; fi
   else
     say "not installed"
   fi

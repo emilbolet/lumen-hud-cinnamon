@@ -26,13 +26,6 @@ const RINGS = [
     ["arc180", 200, 30],
 ];
 
-// The readout bars at the left: [y, max length, opacity]
-const BARS = [
-    [300, 220, 0.12], [334, 160, 0.16], [368, 260, 0.2],
-    [402, 90, 0.12], [436, 200, 0.16], [470, 140, 0.2],
-    [504, 240, 0.12], [538, 110, 0.16], [572, 180, 0.2],
-];
-
 let ext = null;
 
 function LiveWallpaper(metadata) {
@@ -43,7 +36,7 @@ LiveWallpaper.prototype = {
     _init(metadata) {
         this.path = metadata.path;
         this.settings = new Settings.ExtensionSettings(this, metadata.uuid);
-        for (let key of ["speed", "fps", "pause-when-covered", "show-sweep", "animate-bars"])
+        for (let key of ["speed", "fps", "pause-when-covered", "show-sweep"])
             this.settings.bind(key, key.replace(/-/g, "_"), () => this._rebuild());
 
         this.scenes = [];
@@ -112,7 +105,7 @@ LiveWallpaper.prototype = {
             clip_to_allocation: true, reactive: false,
         });
         root._lumenHud = true;
-        let scene = { root, spinners: [], core: null, bars: [], covered: false, nextBar: 0 };
+        let scene = { root, spinners: [], core: null, covered: false };
 
         root.add_child(this._layer("base", 0, 0, W, H, s, ox, oy));
 
@@ -157,19 +150,6 @@ LiveWallpaper.prototype = {
         root.add_child(orbit);
         scene.spinners.push([orbit, -36]);
 
-        for (let [y, len, alpha] of BARS) {
-            let bar = new Clutter.Actor({
-                background_color: new Clutter.Color({ red: 0, green: 200, blue: 240,
-                                                      alpha: Math.round(255 * alpha * 1.8) }),
-                x: Math.round(px(180)), y: Math.round(py(y) - s),
-                width: Math.round(len * s), height: Math.max(1, Math.round(2 * s)),
-                reactive: false,
-            });
-            bar.set_pivot_point(0, 0.5);
-            bar.scale_x = 0.4 + 0.6 * Math.random();
-            root.add_child(bar);
-            scene.bars.push(bar);
-        }
         return scene;
     },
 
@@ -233,23 +213,6 @@ LiveWallpaper.prototype = {
             let pulse = 0.5 + 0.5 * Math.sin(t * 2 * Math.PI / 6);
             sc.core.opacity = Math.round(150 + 105 * pulse);
             sc.core.set_scale(0.97 + 0.05 * pulse, 0.97 + 0.05 * pulse);
-
-            // Readout bars glide to new lengths, on the same clock as everything else
-            // (Clutter's own easing would repaint at the full display rate).
-            if (this.animate_bars) {
-                if (t > sc.nextBar) {
-                    let bar = sc.bars[Math.floor(Math.random() * sc.bars.length)];
-                    bar._anim = { from: bar.scale_x, to: 0.25 + 0.75 * Math.random(), start: t };
-                    sc.nextBar = t + 0.4 + Math.random() * 1.6;
-                }
-                for (let bar of sc.bars) {
-                    if (!bar._anim) continue;
-                    let k = Math.min((t - bar._anim.start) / 0.9, 1);
-                    k = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;   // ease in-out cubic
-                    bar.scale_x = bar._anim.from + (bar._anim.to - bar._anim.from) * k;
-                    if (k >= 1) bar._anim = null;
-                }
-            }
         }
     },
 
