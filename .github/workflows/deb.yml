@@ -1,0 +1,71 @@
+# Builds the lumen-hud .deb on every push and pull request, and publishes it as a
+# GitHub release when a version tag (v1.2.3) is pushed. See packaging/README.md.
+name: Debian package
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches the app version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(python3 -c 'import re; print(re.search(r"__version__\s*=\s*\"([^\"]+)\"", open("app/lumen_hud/__init__.py").read())[1])')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match __version__ = $version in app/lumen_hud/__init__.py"
+            exit 1
+          fi
+
+      - name: Build
+        run: SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) python3 packaging/make_deb.py dist
+
+      - name: Lintian (report only)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lintian > /dev/null
+          lintian --info dist/*.deb || true
+
+      - name: Install and run it
+        run: |
+          sudo apt-get install -y -qq ./dist/*.deb dbus-daemon > /dev/null
+          lumen-hud --version
+          dbus-run-session -- lumen-hud status
+          dbus-run-session -- lumen-hud on all --dry-run
+          sudo apt-get remove -y -qq lumen-hud
+          test ! -e /usr/share/lumen-hud
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumen-hud-deb
+          path: dist/*.deb
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lumen-hud-deb
+          path: dist
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.deb \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            --title "Lumen HUD ${GITHUB_REF_NAME#v}"

@@ -10,7 +10,7 @@ gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
 from . import __version__  # noqa: E402
-from .core import REPO, WALLPAPER_SRC, Ctx, PartError, State, Status  # noqa: E402
+from .core import PACKAGED, REPO, WALLPAPER_SRC, Ctx, PartError, State, Status  # noqa: E402
 from .launcher import has_menu_entry, install_menu_entry, remove_menu_entry  # noqa: E402
 from .parts import Option, Part, all_parts  # noqa: E402
 
@@ -92,7 +92,7 @@ class PartRow(Gtk.ListBoxRow):
 
         self.update_btn = Gtk.Button(label="Update", valign=Gtk.Align.CENTER, no_show_all=True)
         self.update_btn.get_style_context().add_class("suggested-action")
-        self.update_btn.set_tooltip_text("Replace the installed copy with the one in this folder")
+        self.update_btn.set_tooltip_text("Replace the older installed copy with this version")
         self.update_btn.connect("clicked", lambda *_: self.win.switch(self, True))
         top.pack_start(self.update_btn, False, False, 0)
 
@@ -323,6 +323,9 @@ class Window(Gtk.ApplicationWindow):
         for b in (self.menu_entry_btn, remove_all, about):
             box.pack_start(b, False, False, 0)
         box.show_all()
+        # The package installs its own menu entry; offer only to remove an old personal one.
+        self.menu_entry_btn.set_no_show_all(True)
+        self.menu_entry_btn.set_visible(not PACKAGED or has_menu_entry())
         pop.add(box)
         mb = Gtk.MenuButton(popover=pop)
         mb.add(Gtk.Image.new_from_icon_name("open-menu-symbolic", Gtk.IconSize.BUTTON))
@@ -336,6 +339,7 @@ class Window(Gtk.ApplicationWindow):
     def _on_menu_entry(self, *_):
         msg = remove_menu_entry() if has_menu_entry() else install_menu_entry()
         self._label_menu_entry()
+        self.menu_entry_btn.set_visible(not PACKAGED or has_menu_entry())
         self.log(msg)
         self.foot_label.set_text(msg)
 

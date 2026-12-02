@@ -46,7 +46,7 @@ class Prompt(Part):
 
     def available(self):
         if not which("oh-my-posh"):
-            return "oh-my-posh isn't installed (see terminal/oh-my-posh/README.md)"
+            return "oh-my-posh isn't installed (see https://ohmyposh.dev)"
         return None
 
     def status(self) -> Status:

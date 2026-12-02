@@ -1,0 +1,17 @@
+#!/bin/sh
+# Lumen HUD prerm. Per-user parts (theme in ~/.themes, extension, terminal profile, ...)
+# live in each user's home and settings, which a package script can't reach: run
+# "lumen-hud off all" as yourself before removing the package to take those away.
+# The login screen is system-wide, though, and the app that could undo it is about
+# to go, so put it back here.
+set -e
+HELPER=/usr/share/lumen-hud/app/lumen_hud/greeter_root.py
+CONF=/etc/lightdm/slick-greeter.conf
+
+if [ "$1" = remove ] && [ -x "$HELPER" ]; then
+    if [ -e "$CONF.lumen-hud-backup" ] || [ -e "$CONF.lumen-hud-none" ] \
+       || grep -qs '^theme-name=Lumen-HUD' "$CONF"; then
+        "$HELPER" --uninstall || echo "lumen-hud: couldn't restore the login screen; see $CONF" >&2
+    fi
+fi
+exit 0

@@ -24,7 +24,15 @@ A dark holographic-HUD look for the **Linux Mint Cinnamon** desktop: deep navy s
 
 ## Quick start
 
-Clone or download this repository, then open the Lumen HUD window and switch on the parts you want:
+**From a package:** download `lumen-hud_<version>_all.deb` from the [latest release](https://github.com/emilbolet/lumen-hud-cinnamon/releases/latest) and install it:
+
+```bash
+sudo apt install ./lumen-hud_*_all.deb
+```
+
+Then open **Lumen HUD** from the application menu (or run `lumen-hud`) and switch on the parts you want. Before removing the package, run `lumen-hud off all` as yourself: the parts live in your home folder, which the package can't clean up. See [packaging/](packaging/README.md).
+
+**From this repository:** clone or download it, then open the Lumen HUD window and switch on the parts you want:
 
 ```bash
 app/lumen-hud
