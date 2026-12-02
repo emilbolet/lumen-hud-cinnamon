@@ -80,6 +80,10 @@ terminal/
   - Everything is one `St.DrawingArea` painted with cairo + PangoCairo. Pango `letter_spacing` is in 1024ths of a *point*, so `_text()` takes px and multiplies by 0.75.
   - It can be rendered without Cinnamon: run `desklet.js` with `cjs` (gjs isn't installed; Cinnamon's fork is `cjs`) after swapping `imports.gi.St` and `imports.ui.*` for small stubs, and call the repaint handler with a context on a `Cairo.ImageSurface`. Set `host` to something generic before rendering a preview for the repo.
   - `enabled-desklets` entries are `uuid:id:x:y`; `install.sh` takes the id from `org.cinnamon next-desklet-id` and bumps it.
+- **Retaking the preview screenshots** (all in Xephyr on the real PC, none touching the real session; never show the user's real name or hostname):
+  - Lock screen (1280x720): run a *scratch copy* of `/usr/share/cinnamon-screensaver` with the launcher's `GI_TYPELIB_PATH`/`LD_LIBRARY_PATH`. Patch its `unlock.py` so `set_user_details` sets "HUD Pilot" (AccountsService otherwise supplies the real name) and `on_authentication_info_changed` calls `on_authentication_prompt_changed(..., "Password:")`, because the fingerprint prompt never times out. `GSETTINGS_BACKEND=keyfile` with `$XDG_CONFIG_HOME/glib-2.0/settings/keyfile` sets the wallpaper. Type into it with python-xlib XTest (no xdotool).
+  - Login screen (800x600 crop of a 1440x600 Xephyr): `unshare -rmu`, then `hostname lumen-hud` and the bind mounts described above.
+  - Transparent panels (1440x300 screen, bottom 208 px of each capture): run `cinnamon` with a throwaway HOME and the keyfile backend. Muffin switches Xephyr to 1600x1200, so set `xrandr --output default --mode 1440x300` afterwards. Start `csd-xsettings` (for the GTK theme in Nemo). `csd-background` doesn't draw here, so set `_XROOTPMAP_ID` to a pixmap yourself (python-xlib). To change the extension's mode, write the spices JSON and *then* call `org.Cinnamon.updateSetting`: `remoteUpdate` ignores the payload and just re-reads the file. Maximize a window with `org.Cinnamon.Eval`. Labels: Noto-Sans-Bold 24 on a dark box (Ubuntu is a variable font and comes out regular in ImageMagick).
 
 ## Current state (2026-11-26)
 
@@ -87,7 +91,7 @@ Installed on the user's PC:
 - Desktop theme Lumen-HUD for GTK, window borders and Cinnamon, the wallpaper, and Mint-Y-Aqua icons.
 - The lock-screen styling, which is part of the GTK3 CSS.
 - The animated wallpaper extension.
-- The monitor desklet (added 2026-11-30): `lumen-hud-monitor@lumen:1:108:133`, in the space at the left of the wallpaper. The wallpaper's readout bars and bracket that used to sit there were removed (SVG, PNG, live layers and the extension's bar animation with its `animate-bars` setting), and the new PNG is in `~/Pictures`. `/usr/share/backgrounds/lumen-hud/` (login screen) still has the old one until `sudo ./install-greeter.sh` is re-run. `preview.png` and the thumbnails still show the bars.
+- The monitor desklet (added 2026-11-30): `lumen-hud-monitor@lumen:1:108:133`, in the space at the left of the wallpaper. The wallpaper's readout bars and bracket that used to sit there were removed (SVG, PNG, live layers and the extension's bar animation with its `animate-bars` setting), and the new PNG is in `~/Pictures`. `/usr/share/backgrounds/lumen-hud/` (login screen) still has the old one until `sudo ./install-greeter.sh` is re-run. The lock-screen, login-screen and transparent-panels previews were retaken on 2026-11-30 without the bars. `preview.png` and the thumbnails never showed them (windows cover that area).
 - transparent-panels@germanfr set to semi-transparent, with "Use current theme styles" on.
 - The Lumen HUD GNOME Terminal profile, as the default at 22% transparency.
 - The oh-my-posh prompt (`~/.config/ohmyposh/lumen-hud.omp.json`; the line in `~/.bashrc` was backed up first).
