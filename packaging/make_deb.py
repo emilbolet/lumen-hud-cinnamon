@@ -93,7 +93,7 @@ def build(out_dir: Path) -> Path:
         for f in FILES:
             put(REPO / f, share / f)
         # make_vsix.py packs ../LICENSE; point it at the system copy of the GPL.
-        (share / "LICENSE").symlink_to("/usr/share/common-licenses/GPL-3")
+        (share / "LICENSE").symlink_to("../common-licenses/GPL-3")
 
         for rel, shebang in EXECUTABLE.items():
             p = share / rel
@@ -115,6 +115,13 @@ def build(out_dir: Path) -> Path:
         put(REPO / "app/lumen-hud.svg", root / "usr/share/icons/hicolor/scalable/apps/lumen-hud.svg")
         put(HERE / "io.github.emilbolet.lumen-hud.policy",
             root / "usr/share/polkit-1/actions/io.github.emilbolet.lumen-hud.policy")
+
+        man = root / "usr/share/man/man1" / f"{NAME}.1.gz"
+        man.parent.mkdir(parents=True)
+        with open(man, "wb") as raw:
+            with gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=9, mtime=0) as z:
+                z.write((HERE / "lumen-hud.1").read_bytes())
+        man.chmod(0o644)
 
         doc = root / "usr/share/doc" / NAME
         put(HERE / "copyright", doc / "copyright")

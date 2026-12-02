@@ -1,0 +1,53 @@
+.TH LUMEN-HUD 1 "December 2026" "lumen-hud" "User Commands"
+.SH NAME
+lumen-hud \- switch the parts of the Lumen HUD theme on and off
+.SH SYNOPSIS
+.B lumen-hud
+.RB [ gui ]
+.br
+.B lumen-hud status
+.br
+.B lumen-hud on
+.IR PART ...
+.RI [ options ]
+.br
+.B lumen-hud off
+.IR PART ...
+.RI [ options ]
+.SH DESCRIPTION
+Lumen HUD is a dark holographic-HUD look for Linux Mint Cinnamon.
+With no command, this opens a window with a switch for each part.
+.B status
+shows which parts are on, off or out of date;
+.B on
+switches parts on or updates them, and
+.B off
+switches them off and puts the previous settings back.
+.PP
+Run it as yourself, not with sudo: it changes your own settings, and asks for
+your password itself for the login screen.
+.SH PARTS
+.BR desktop ", " live ", " desklet ", " greeter ", " flatpak ", " terminal ", "
+.BR prompt ", " claude ", " vscode ,
+or
+.B all.
+.SH OPTIONS
+.TP
+.B \-\-dry\-run
+Only show what would be done.
+.TP
+.BR \-y ", " \-\-yes
+Don't ask for confirmation.
+.PP
+See
+.B lumen-hud on \-\-help
+and
+.B lumen-hud off \-\-help
+for the options of each part.
+.SH NOTES
+Removing the package can't undo the parts switched on in your home folder.
+Run
+.B lumen-hud off all
+first.
+.SH SEE ALSO
+https://github.com/emilbolet/lumen-hud-cinnamon

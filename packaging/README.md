@@ -17,6 +17,7 @@ The package keeps the repo's folder layout under `/usr/share/lumen-hud`, because
 | `/usr/share/applications/lumen-hud.desktop` | menu entry (`lumen-hud.desktop` here) |
 | `/usr/share/icons/hicolor/scalable/apps/lumen-hud.svg` | icon |
 | `/usr/share/polkit-1/actions/io.github.emilbolet.lumen-hud.policy` | the password prompt for the login screen; pkexec runs `greeter_root.py` directly and matches it by path |
+| `/usr/share/man/man1/lumen-hud.1.gz` | man page (`lumen-hud.1` here) |
 | `/usr/share/doc/lumen-hud/` | `copyright`, `changelog.gz` |
 | `DEBIAN/prerm` | on removal, restores the login screen (`greeter_root.py --uninstall`) |
 
