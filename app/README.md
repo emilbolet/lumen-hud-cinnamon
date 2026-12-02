@@ -12,6 +12,8 @@ app/lumen-hud
 
 To put it in the application menu, open the menu (☰) in the window and choose **Add to the application menu**, or run `app/lumen-hud menu-entry`. The menu entry points at this folder, so keep the folder where it is, or add the entry again after moving it.
 
+Installed from the `.deb` ([packaging/](../packaging/README.md)), it's `lumen-hud`, and the package adds the menu entry itself.
+
 ## The window
 
 Every part has a switch. Next to the switch:

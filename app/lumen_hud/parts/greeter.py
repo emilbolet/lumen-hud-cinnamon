@@ -4,7 +4,7 @@ import os
 import sys
 from pathlib import Path
 
-from ..core import THEME_SRC, WALLPAPER_SRC, Ctx, PartError, State, Status, same_file, same_tree, which
+from ..core import PACKAGED, THEME_SRC, WALLPAPER_SRC, Ctx, PartError, State, Status, same_file, same_tree, which
 from . import Option, Part
 
 HELPER = Path(__file__).resolve().parents[1] / "greeter_root.py"
@@ -34,6 +34,8 @@ class LoginScreen(Part):
         if not (Path("/usr/sbin/slick-greeter").exists() or which("slick-greeter")):
             return "Slick Greeter isn't installed"
         if os.geteuid() != 0 and not which("pkexec"):
+            if PACKAGED:
+                return "pkexec isn't installed"
             return "pkexec isn't installed (run desktop-theme/install-greeter.sh with sudo instead)"
         return None
 
@@ -58,7 +60,9 @@ class LoginScreen(Part):
             Ctx(dry=False, log=ctx._log).run(*cmd, "--dry-run")
             return
         if os.geteuid() != 0:
-            cmd = ["pkexec"] + cmd
+            # Installed from the .deb, the helper is root-owned and has its own polkit action
+            # (matched on its path), so pkexec runs it directly and explains what it's for.
+            cmd = ["pkexec"] + ([str(HELPER)] + args if PACKAGED else cmd)
         try:
             ctx.run(*cmd)
         except PartError as e:

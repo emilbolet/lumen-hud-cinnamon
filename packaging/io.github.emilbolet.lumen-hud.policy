@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Lumen HUD</vendor>
+  <vendor_url>https://github.com/emilbolet/lumen-hud-cinnamon</vendor_url>
+  <icon_name>lumen-hud</icon_name>
+  <action id="io.github.emilbolet.lumen-hud.greeter">
+    <description>Change the login screen theme</description>
+    <message>Lumen HUD needs your password to change the login screen, which is shared by everyone on this computer.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/share/lumen-hud/app/lumen_hud/greeter_root.py</annotate>
+  </action>
+</policyconfig>

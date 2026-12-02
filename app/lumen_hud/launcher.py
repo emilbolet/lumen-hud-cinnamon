@@ -1,5 +1,5 @@
 """The application-menu entry (~/.local/share/applications/lumen-hud.desktop)."""
-from .core import REPO, data_home, tilde
+from .core import PACKAGED, REPO, data_home, tilde
 
 APP = REPO / "app"
 
@@ -9,6 +9,8 @@ def entry_path():
 
 
 def install_menu_entry() -> str:
+    if PACKAGED:
+        return "Lumen HUD is already in the application menu (the package installed it)."
     text = f"""[Desktop Entry]
 Type=Application
 Name=Lumen HUD

@@ -12,6 +12,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+# The .deb (packaging/make_deb.py) puts the same folder layout here; the package then
+# provides the menu entry and the polkit action for the login screen.
+PACKAGED = REPO == Path("/usr/share/lumen-hud")
 DESKTOP_SRC = REPO / "desktop-theme"
 THEME_SRC = DESKTOP_SRC / "Lumen-HUD"
 WALLPAPER_SRC = DESKTOP_SRC / "wallpaper" / "lumen-hud-wallpaper.png"

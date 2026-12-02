@@ -3,6 +3,7 @@ import argparse
 import os
 import sys
 
+from . import __version__
 from .core import Ctx, PartError, State, data_home, home
 from .parts import all_parts
 
@@ -23,6 +24,7 @@ examples:
 def parse(argv):
     ap = argparse.ArgumentParser(prog="lumen-hud", description="Switch the parts of Lumen HUD on and off.",
                                  epilog=EPILOG, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = ap.add_subparsers(dest="cmd")
     sub.add_parser("gui", help="open the window (the default)")
     sub.add_parser("status", help="show the state of every part")

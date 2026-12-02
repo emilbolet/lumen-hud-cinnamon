@@ -13,6 +13,10 @@ app/                    the Lumen HUD control app (Python 3 + GTK 3, no extra pa
                         app/lumen_hud/parts/*.py; every change goes through core.Ctx (dry run + log).
                         greeter_root.py is the standalone root half of the login screen (pkexec from the
                         window, sudo via install-greeter.sh).
+packaging/              the .deb: make_deb.py (Python + dpkg-deb only) keeps the repo layout under
+                        /usr/share/lumen-hud (core.PACKAGED), plus .desktop, polkit policy, prerm, copyright.
+                        .github/workflows/deb.yml builds + install-tests it on every push/PR and makes a GitHub
+                        release on a v* tag that matches __version__. See packaging/README.md.
 terminal/claude-code/   the Claude Code theme (lumen-hud.json + preview script), installed by the app
 uninstall.sh            thin wrapper around "app/lumen-hud off"; same options as before.
                         removes everything (theme incl. lock screen, live wallpaper, login screen via sudo,
@@ -88,6 +92,14 @@ terminal/
   - VS Code leaves an uninstalled extension's folder behind until it next starts; `extensions.json` in the
     extensions folder is the real list.
   - GtkHeaderBar cut the theme's letter-spaced title short ("Lumen H…"), so the window uses a custom title label.
+
+- **Debian package** (2026-12-02): tested by extracting it and mounting it as an overlay over `/usr/share` in
+  `unshare -rm` (fake HOME, `LUMEN_HUD_ALLOW_ROOT=1`). An overlay can't copy up the real root-owned
+  `/usr/share/themes/Lumen-HUD`, so bind-mount scratch dirs over `/usr/share/themes`, `/usr/share/backgrounds` and
+  `/etc/lightdm` to test the login-screen helper and `prerm`. When packaged, pkexec runs `greeter_root.py` itself
+  (shebang rewritten to `/usr/bin/python3 -I`) so the polkit action's `exec.path` matches it; matching on python3
+  would cover every `pkexec python3`. Removing the package can't undo per-user parts (`lumen-hud off all` first);
+  `prerm remove` restores the login screen.
 
 - **Terminal transparency:** Mint-Y sets `-TerminalScreen-background-darkness: 1.0` on `vte-terminal`, which forces GNOME Terminal fully opaque no matter what the profile says. `build.py` strips it from the compiled GTK3 CSS. Keep that step if you change the build.
 - **Transparent panels extension** (`transparent-panels@germanfr`): when its "Use current theme styles" switch is on, it adds the classes `.panel-transparent`, `.panel-transparent-with-shadow` or `.panel-semi-transparent` to the panel, but only while no window is maximized. HUD versions of all three are at the bottom of `src/overrides/cinnamon_hud.scss`. Tested working on Cinnamon 6.0.
