@@ -121,25 +121,27 @@ terminal/
   - Login screen (800x600 crop of a 1440x600 Xephyr): `unshare -rmu`, then `hostname lumen-hud` and the bind mounts described above.
   - Transparent panels (1440x300 screen, bottom 208 px of each capture): run `cinnamon` with a throwaway HOME and the keyfile backend. Muffin switches Xephyr to 1600x1200, so set `xrandr --output default --mode 1440x300` afterwards. Start `csd-xsettings` (for the GTK theme in Nemo). `csd-background` doesn't draw here, so set `_XROOTPMAP_ID` to a pixmap yourself (python-xlib). To change the extension's mode, write the spices JSON and *then* call `org.Cinnamon.updateSetting`: `remoteUpdate` ignores the payload and just re-reads the file. Maximize a window with `org.Cinnamon.Eval`. Labels: Noto-Sans-Bold 24 on a dark box (Ubuntu is a variable font and comes out regular in ImageMagick).
 
-## Current state (2026-11-26)
+## Current state (2026-12-02)
 
 Installed on the user's PC:
 - Desktop theme Lumen-HUD for GTK, window borders and Cinnamon, the wallpaper, and Mint-Y-Aqua icons.
 - The lock-screen styling, which is part of the GTK3 CSS.
 - The animated wallpaper extension.
-- The monitor desklet (added 2026-11-30): `lumen-hud-monitor@lumen:1:108:133`, in the space at the left of the wallpaper. The wallpaper's readout bars and bracket that used to sit there were removed (SVG, PNG, live layers and the extension's bar animation with its `animate-bars` setting), and the new PNG is in `~/Pictures`. `/usr/share/backgrounds/lumen-hud/` (login screen) still has the old one until `sudo ./install-greeter.sh` is re-run. The lock-screen, login-screen and transparent-panels previews were retaken on 2026-11-30 without the bars. `preview.png` and the thumbnails never showed them (windows cover that area).
+- The monitor desklet (added 2026-11-30): `lumen-hud-monitor@lumen:1:108:133`, in the space at the left of the wallpaper. The wallpaper's readout bars and bracket that used to sit there were removed (SVG, PNG, live layers and the extension's bar animation with its `animate-bars` setting), and the new PNG is in `~/Pictures`. The login screen's copy in `/usr/share/backgrounds/lumen-hud/` was updated on 2026-12-02 (`app/lumen-hud on greeter`). The lock-screen, login-screen and transparent-panels previews were retaken on 2026-11-30 without the bars. `preview.png` and the thumbnails never showed them (windows cover that area).
 - transparent-panels@germanfr set to semi-transparent, with "Use current theme styles" on.
 - The Lumen HUD GNOME Terminal profile, as the default at 22% transparency.
 - The oh-my-posh prompt (`~/.config/ohmyposh/lumen-hud.omp.json`; the line in `~/.bashrc` was backed up first).
 - The Claude Code theme `custom:lumen-hud`.
 - The VS Code theme (added 2026-12-02): extension `lumen-hud.lumen-hud-theme`, switched on with `install.sh --apply`. Its `settings.json` was `{}` before, so the saved previous theme is empty and uninstalling removes the setting (VS Code's default theme).
-- The login screen (`install-greeter.sh`): `/etc/lightdm/slick-greeter.conf` didn't exist before, so a `.lumen-hud-none` marker records that.
+- The login screen (`install-greeter.sh`): `/etc/lightdm/slick-greeter.conf` didn't exist before, so a `.lumen-hud-none` marker records that. Updated from the app on 2026-12-02 (through pkexec), so the system copies of the theme and wallpaper match the repo.
 
 `./uninstall.sh --dry-run` finds all of the above.
 
-The control app (`app/`) was added on 2026-12-02. It isn't in the application menu yet (use the menu item in the
-window or `app/lumen-hud menu-entry`). On the real PC, `app/lumen-hud status` shows the login screen as
-"update", because the system copy still has the old wallpaper: its Update button (or `on greeter`) fixes that.
+The control app (`app/`) was added on 2026-12-02 and is in the application menu
+(`~/.local/share/applications/lumen-hud.desktop`, pointing at this folder). On the real PC, `app/lumen-hud status`
+shows every part on except Flatpak, and nothing out of date.
+
+Changes to this repo go through a branch and a pull request, not straight to main (the user asked for this on 2026-12-02).
 
 Still to check (the user hadn't logged out yet when this was written):
 1. The lock screen on the real desktop. The running screensaver had loaded the theme before the lock-screen CSS was added, so it only shows after a fresh login.
