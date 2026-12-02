@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Starts Lumen HUD: the window with no arguments, or a command (see --help)."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lumen_hud.cli import main  # noqa: E402
+
+sys.exit(main())

@@ -7,7 +7,15 @@ It was first built and preview-tested in a cloud sandbox (Ubuntu 24.04, Cinnamon
 ## What's in this folder
 
 ```
-uninstall.sh            removes everything (theme incl. lock screen, live wallpaper, login screen via sudo,
+app/                    the Lumen HUD control app (Python 3 + GTK 3, no extra packages): a window with a
+                        switch/status/Update/options per part, plus a CLI (lumen-hud status|on|off|menu-entry).
+                        All install/uninstall logic lives here now; see app/README.md. Parts are in
+                        app/lumen_hud/parts/*.py; every change goes through core.Ctx (dry run + log).
+                        greeter_root.py is the standalone root half of the login screen (pkexec from the
+                        window, sudo via install-greeter.sh).
+terminal/claude-code/   the Claude Code theme (lumen-hud.json + preview script), installed by the app
+uninstall.sh            thin wrapper around "app/lumen-hud off"; same options as before.
+                        removes everything (theme incl. lock screen, live wallpaper, login screen via sudo,
                         Flatpak override, terminal profile, oh-my-posh line, Claude Code theme, VS Code theme,
                         ~/.config/lumen-hud);
                         --dry-run, --only PARTS, --theme NAME, --yes. Refuses to run as root (it asks for sudo itself,
@@ -18,13 +26,13 @@ uninstall.sh            removes everything (theme incl. lock screen, live wallpa
                         fake sudo doing unshare -rm with scratch /etc/lightdm, /usr/share/themes, /usr/share/backgrounds).
 desktop-theme/
   Lumen-HUD/            the built theme (copy to ~/.themes/)
-  install-greeter.sh    login screen (Slick Greeter), system-wide, run with sudo; --dry-run, --uninstall, --icons
-  install.sh            copies the theme and wallpaper; --apply also switches them on via gsettings;
-                        --live installs + enables the animated-wallpaper extension
-  uninstall-live.sh     removes that extension and its settings (tested)
+  install-greeter.sh    wrapper: runs app/lumen_hud/greeter_root.py (sudo); --dry-run, --uninstall, --icons
+  install.sh            wrapper for "app/lumen-hud on desktop": copies the theme and wallpaper; --apply also
+                        switches them on; --live / --desklet add those parts
+  uninstall-live.sh     wrapper for "app/lumen-hud off live"
   live-wallpaper/lumen-hud-live@lumen/   Cinnamon extension: animated wallpaper (installed + enabled on the real PC)
   desklet/lumen-hud-monitor@lumen/       Cinnamon desklet: system monitor (clock, gauges, graphs); install.sh --desklet
-  uninstall-desklet.sh  removes every copy of that desklet and its settings
+  uninstall-desklet.sh  wrapper for "app/lumen-hud off desklet"
   desklet/preview.png   rendered offline from the real desklet.js (generic hostname; see below)
   src/make_live_layers.py  cuts the wallpaper SVG into the extension's layers/*.svg
   wallpaper/            original HUD wallpaper (PNG + SVG source)
@@ -37,11 +45,11 @@ desktop-theme/
 vscode/                 VS Code colour theme extension (also VSCodium / Code - Insiders)
   themes/lumen-hud-color-theme.json  the theme: workbench colours, TextMate rules, semantic tokens
   make_vsix.py          packs the folder into a .vsix without Node/npm/vsce
-  install.sh            builds + installs the .vsix (code --install-extension); --apply sets
+  install.sh            wrapper for "app/lumen-hud on vscode": builds + installs the .vsix; --apply sets
                         workbench.colorTheme and saves the old value to ~/.config/lumen-hud/vscode-previous-theme
   images/               icon (SVG source + PNG) and preview.png
 terminal/
-  gnome-terminal.sh     adds/updates a "Lumen HUD" GNOME Terminal profile (--default, --transparency N)
+  gnome-terminal.sh     wrapper for "app/lumen-hud on terminal" (--default, --transparency N)
   alacritty-lumen-hud.toml, kitty-lumen-hud.conf
   claude-code-prompt.md prompt for building a matching Claude Code theme
   oh-my-posh/           lumen-hud.omp.json prompt theme + README
@@ -64,6 +72,22 @@ terminal/
 | Violet (git sync, plan mode) | `#b98aff` |
 
 ## Things learned the hard way
+
+- **Control app** (2026-12-02): Python + GTK 3 was chosen over Rust: it's what Mint's own tools use, it's preinstalled,
+  and the window gets the Lumen-HUD GTK 3 styling for free. The parts run in a worker thread and use the
+  `gsettings` command (not Gio.Settings) so behaviour matches the old scripts exactly.
+  - Testing without touching the real session: a fake `HOME` with `env -i HOME=... dbus-run-session -- ...` gives
+    a private dconf database (empty = Mint defaults). The new code was checked against the old scripts by
+    installing/uninstalling in twin fake homes and diffing `dconf dump /` plus file checksums: identical.
+    The login screen was tested with `unshare -rm` bind mounts and `LUMEN_HUD_ALLOW_ROOT=1`.
+  - The GUI was tested on Xephyr with `~/.config/gtk-3.0/settings.ini` in the fake home (theme, Mint-Y-Aqua icons,
+    Ubuntu 10) and clicks sent with python-xlib XTest.
+  - The old `uninstall.sh` deleted all of `~/.config/lumen-hud` in its desktop step, *before* the VS Code step read
+    `vscode-previous-theme` there, so a full uninstall lost the saved VS Code theme. The app removes only
+    `previous.conf` and `backup-*` there and drops the folder once it's empty.
+  - VS Code leaves an uninstalled extension's folder behind until it next starts; `extensions.json` in the
+    extensions folder is the real list.
+  - GtkHeaderBar cut the theme's letter-spaced title short ("Lumen H…"), so the window uses a custom title label.
 
 - **Terminal transparency:** Mint-Y sets `-TerminalScreen-background-darkness: 1.0` on `vte-terminal`, which forces GNOME Terminal fully opaque no matter what the profile says. `build.py` strips it from the compiled GTK3 CSS. Keep that step if you change the build.
 - **Transparent panels extension** (`transparent-panels@germanfr`): when its "Use current theme styles" switch is on, it adds the classes `.panel-transparent`, `.panel-transparent-with-shadow` or `.panel-semi-transparent` to the panel, but only while no window is maximized. HUD versions of all three are at the bottom of `src/overrides/cinnamon_hud.scss`. Tested working on Cinnamon 6.0.
@@ -112,6 +136,10 @@ Installed on the user's PC:
 - The login screen (`install-greeter.sh`): `/etc/lightdm/slick-greeter.conf` didn't exist before, so a `.lumen-hud-none` marker records that.
 
 `./uninstall.sh --dry-run` finds all of the above.
+
+The control app (`app/`) was added on 2026-12-02. It isn't in the application menu yet (use the menu item in the
+window or `app/lumen-hud menu-entry`). On the real PC, `app/lumen-hud status` shows the login screen as
+"update", because the system copy still has the old wallpaper: its Update button (or `on greeter`) fixes that.
 
 Still to check (the user hadn't logged out yet when this was written):
 1. The lock screen on the real desktop. The running screensaver had loaded the theme before the lock-screen CSS was added, so it only shows after a fresh login.

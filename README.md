@@ -15,6 +15,7 @@ A dark holographic-HUD look for the **Linux Mint Cinnamon** desktop: deep navy s
 | Login screen | `desktop-theme/install-greeter.sh` | Themes LightDM's Slick Greeter (system-wide, needs sudo). |
 | Terminal | [`terminal/`](terminal/README.md) | GNOME Terminal profile, Alacritty and kitty colour schemes, and an [oh-my-posh prompt](terminal/oh-my-posh/README.md). |
 | VS Code | [`vscode/`](vscode/README.md) | Colour theme for VS Code (also VSCodium): workbench, syntax, diffs and the integrated terminal. |
+| Control app | [`app/`](app/README.md) | A window (and command line) with a switch for each part above: on, off, or update. |
 | Uninstaller | `uninstall.sh` | Removes all of the above and puts your previous look back. |
 
 | Lock screen | Login screen |
@@ -23,7 +24,15 @@ A dark holographic-HUD look for the **Linux Mint Cinnamon** desktop: deep navy s
 
 ## Quick start
 
-Clone or download this repository, then:
+Clone or download this repository, then open the Lumen HUD window and switch on the parts you want:
+
+```bash
+app/lumen-hud
+```
+
+![Lumen HUD app](app/preview.png)
+
+Or do it from a terminal, with `app/lumen-hud on desktop live` and so on (see the [app README](app/README.md)), or with the original scripts:
 
 ```bash
 cd desktop-theme
@@ -37,7 +46,7 @@ sudo ./install-greeter.sh      # optional: login screen
 
 Suggested icon theme: **Mint-Y-Aqua**. Log out and back in once so everything, including the lock screen, picks up the theme. The [desktop-theme README](desktop-theme/README.md) covers each step, the Flatpak and transparent-panel options, and how to change the colours.
 
-To remove everything:
+To remove everything, use **Remove everything…** in the app's menu, or:
 
 ```bash
 ./uninstall.sh --dry-run   # see what it would change

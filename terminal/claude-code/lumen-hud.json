@@ -1,0 +1,51 @@
+{
+  "name": "Lumen HUD",
+  "base": "dark",
+  "overrides": {
+    "text": "#d4f1fb",
+    "inverseText": "#060d14",
+    "inactive": "#7fa9b8",
+    "inactiveShimmer": "#a9cfdc",
+    "subtle": "#2b5568",
+
+    "claude": "#00c8f0",
+    "claudeShimmer": "#4fe3ff",
+    "clawd_body": "#00c8f0",
+    "clawd_background": "#060d14",
+    "briefLabelClaude": "#00c8f0",
+    "briefLabelYou": "#4fe3ff",
+    "promptBorder": "#00c8f0",
+    "promptBorderShimmer": "#4fe3ff",
+    "permission": "#00c8f0",
+    "permissionShimmer": "#4fe3ff",
+    "suggestion": "#4fe3ff",
+    "remember": "#4fe3ff",
+    "ide": "#4fe3ff",
+    "claudeBlue_FOR_SYSTEM_SPINNER": "#4fe3ff",
+    "claudeBlueShimmer_FOR_SYSTEM_SPINNER": "#a6f1ff",
+    "rate_limit_fill": "#00c8f0",
+    "rate_limit_empty": "#163246",
+
+    "selectionBg": "#0b6a87",
+    "userMessageBackground": "#0e1d2a",
+    "userMessageBackgroundHover": "#142838",
+    "composerSidebarBackground": "#0a1620",
+    "bashMessageBackgroundColor": "#101a2c",
+    "memoryBackgroundColor": "#0b2230",
+
+    "success": "#3ddc97",
+    "autoAccept": "#3ddc97",
+    "autoAcceptShimmer": "#8cf0c4",
+    "warning": "#ffb020",
+    "warningShimmer": "#ffd070",
+    "error": "#ff4d5e",
+    "planMode": "#b98aff",
+
+    "diffAdded": "#0d2e26",
+    "diffRemoved": "#33121a",
+    "diffAddedWord": "#145a45",
+    "diffRemovedWord": "#6b1f2b",
+    "diffAddedDimmed": "#0b1f1c",
+    "diffRemovedDimmed": "#200e14"
+  }
+}
