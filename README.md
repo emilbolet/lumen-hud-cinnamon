@@ -14,6 +14,7 @@ A dark holographic-HUD look for the **Linux Mint Cinnamon** desktop: deep navy s
 | System monitor | `desktop-theme/desklet/` | Cinnamon desklet: clock, CPU/memory/disk gauges, CPU and network graphs, battery and uptime, drawn in the HUD style. |
 | Login screen | `desktop-theme/install-greeter.sh` | Themes LightDM's Slick Greeter (system-wide, needs sudo). |
 | Terminal | [`terminal/`](terminal/README.md) | GNOME Terminal profile, Alacritty and kitty colour schemes, and an [oh-my-posh prompt](terminal/oh-my-posh/README.md). |
+| VS Code | [`vscode/`](vscode/README.md) | Colour theme for VS Code (also VSCodium): workbench, syntax, diffs and the integrated terminal. |
 | Uninstaller | `uninstall.sh` | Removes all of the above and puts your previous look back. |
 
 | Lock screen | Login screen |
@@ -31,6 +32,7 @@ cd desktop-theme
 ./install.sh --desklet         # optional: system monitor on the desktop
 sudo ./install-greeter.sh      # optional: login screen
 ../terminal/gnome-terminal.sh --default   # optional: terminal profile
+../vscode/install.sh --apply              # optional: VS Code colour theme
 ```
 
 Suggested icon theme: **Mint-Y-Aqua**. Log out and back in once so everything, including the lock screen, picks up the theme. The [desktop-theme README](desktop-theme/README.md) covers each step, the Flatpak and transparent-panel options, and how to change the colours.

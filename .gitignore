@@ -3,6 +3,8 @@ __pycache__/
 *.pyc
 # build.py work folder (python3 src/build.py <mint-themes> <out-dir> creates <out-dir>/_work)
 _work/
+# VS Code theme packages (vscode/make_vsix.py)
+*.vsix
 # editor / OS clutter
 *~
 .*.swp

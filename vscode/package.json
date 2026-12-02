@@ -1,0 +1,30 @@
+{
+  "name": "lumen-hud-theme",
+  "displayName": "Lumen HUD",
+  "description": "Dark holographic-HUD colour theme: deep navy surfaces, cyan glowing accents and thin lines. Matches the Lumen HUD desktop theme for Linux Mint Cinnamon.",
+  "version": "0.1.0",
+  "publisher": "lumen-hud",
+  "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/emilbolet/lumen-hud-cinnamon"
+  },
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": ["Themes"],
+  "keywords": ["dark", "navy", "cyan", "hud", "theme"],
+  "galleryBanner": {
+    "color": "#060d14",
+    "theme": "dark"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "label": "Lumen HUD",
+        "uiTheme": "vs-dark",
+        "path": "./themes/lumen-hud-color-theme.json"
+      }
+    ]
+  }
+}

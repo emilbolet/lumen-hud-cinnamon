@@ -8,7 +8,8 @@ It was first built and preview-tested in a cloud sandbox (Ubuntu 24.04, Cinnamon
 
 ```
 uninstall.sh            removes everything (theme incl. lock screen, live wallpaper, login screen via sudo,
-                        Flatpak override, terminal profile, oh-my-posh line, Claude Code theme, ~/.config/lumen-hud);
+                        Flatpak override, terminal profile, oh-my-posh line, Claude Code theme, VS Code theme,
+                        ~/.config/lumen-hud);
                         --dry-run, --only PARTS, --theme NAME, --yes. Refuses to run as root (it asks for sudo itself,
                         only for the greeter part). Restores the settings install.sh saved to ~/.config/lumen-hud/
                         previous.conf (saved once, only while Lumen HUD isn't active). The user's PC has no such file:
@@ -33,6 +34,12 @@ desktop-theme/
   src/overrides/greeter_hud.css      login-screen styling (plain CSS, appended likewise)
   src/thumbnails/       theme-picker thumbnails
   README.md             user-facing install and customisation guide
+vscode/                 VS Code colour theme extension (also VSCodium / Code - Insiders)
+  themes/lumen-hud-color-theme.json  the theme: workbench colours, TextMate rules, semantic tokens
+  make_vsix.py          packs the folder into a .vsix without Node/npm/vsce
+  install.sh            builds + installs the .vsix (code --install-extension); --apply sets
+                        workbench.colorTheme and saves the old value to ~/.config/lumen-hud/vscode-previous-theme
+  images/               icon (SVG source + PNG) and preview.png
 terminal/
   gnome-terminal.sh     adds/updates a "Lumen HUD" GNOME Terminal profile (--default, --transparency N)
   alacritty-lumen-hud.toml, kitty-lumen-hud.conf
@@ -80,6 +87,11 @@ terminal/
   - Everything is one `St.DrawingArea` painted with cairo + PangoCairo. Pango `letter_spacing` is in 1024ths of a *point*, so `_text()` takes px and multiplies by 0.75.
   - It can be rendered without Cinnamon: run `desklet.js` with `cjs` (gjs isn't installed; Cinnamon's fork is `cjs`) after swapping `imports.gi.St` and `imports.ui.*` for small stubs, and call the repaint handler with a context on a `Cairo.ImageSurface`. Set `host` to something generic before rendering a preview for the repo.
   - `enabled-desklets` entries are `uuid:id:x:y`; `install.sh` takes the id from `org.cinnamon next-desklet-id` and bumps it.
+- **VS Code theme** (VS Code 1.148, tested in Xephyr on the real PC):
+  - Test without touching the real setup: `code --user-data-dir X --extensions-dir Y --install-extension t.vsix`, then launch with the same two flags on a Xephyr display (plus `--disable-gpu`, and a throwaway `HOME`). A theme file copied over the installed one is picked up live; `Developer: Reload Window` re-applies it fully.
+  - For the terminal in `images/preview.png`, a terminal profile runs `bash --rcfile` with a script that sets a generic `pilot@lumen-hud` prompt and runs the demo commands. Use `Terminal: Kill All Terminals` and then a new terminal, or VS Code restores the old buffer.
+  - Don't judge similar light colours (`#4fe3ff`, `#d4f1fb`, `#d2b3ff`) from a scaled-down screenshot; they look alike. Sample the pixels with ImageMagick, or check which rule wins by running vscode-textmate offline: `ELECTRON_RUN_AS_NODE=1 /usr/share/code/code script.js`, requiring `node_modules.asar/vscode-textmate` and `vscode-oniguruma` (its `onig.wasm` is in `node_modules.asar.unpacked`).
+  - `install.sh --apply` and `uninstall.sh` edit `settings.json` as text, because it may contain comments and trailing commas. Tested with a fake HOME: settings with comments, `{}`, no file, and running install twice.
 - **Retaking the preview screenshots** (all in Xephyr on the real PC, none touching the real session; never show the user's real name or hostname):
   - Lock screen (1280x720): run a *scratch copy* of `/usr/share/cinnamon-screensaver` with the launcher's `GI_TYPELIB_PATH`/`LD_LIBRARY_PATH`. Patch its `unlock.py` so `set_user_details` sets "HUD Pilot" (AccountsService otherwise supplies the real name) and `on_authentication_info_changed` calls `on_authentication_prompt_changed(..., "Password:")`, because the fingerprint prompt never times out. `GSETTINGS_BACKEND=keyfile` with `$XDG_CONFIG_HOME/glib-2.0/settings/keyfile` sets the wallpaper. Type into it with python-xlib XTest (no xdotool).
   - Login screen (800x600 crop of a 1440x600 Xephyr): `unshare -rmu`, then `hostname lumen-hud` and the bind mounts described above.
@@ -96,6 +108,7 @@ Installed on the user's PC:
 - The Lumen HUD GNOME Terminal profile, as the default at 22% transparency.
 - The oh-my-posh prompt (`~/.config/ohmyposh/lumen-hud.omp.json`; the line in `~/.bashrc` was backed up first).
 - The Claude Code theme `custom:lumen-hud`.
+- The VS Code theme (added 2026-12-02): extension `lumen-hud.lumen-hud-theme`, switched on with `install.sh --apply`. Its `settings.json` was `{}` before, so the saved previous theme is empty and uninstalling removes the setting (VS Code's default theme).
 - The login screen (`install-greeter.sh`): `/etc/lightdm/slick-greeter.conf` didn't exist before, so a `.lumen-hud-none` marker records that.
 
 `./uninstall.sh --dry-run` finds all of the above.

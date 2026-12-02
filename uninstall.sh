@@ -7,7 +7,8 @@
 #   --dry-run        only show what would be done; change nothing
 #   --yes            don't ask for confirmation
 #   --only LIST      run only some parts, comma-separated:
-#                      desktop, live, desklet, greeter, flatpak, terminal, prompt, claude
+#                      desktop, live, desklet, greeter, flatpak, terminal, prompt, claude,
+#                      vscode
 #   --theme NAME     switch to this theme instead of the one used before
 #                    (for example Mint-Y-Dark-Aqua)
 #   --claude-theme T Claude Code theme to switch back to (default: the one saved
@@ -33,6 +34,9 @@
 #   prompt    point the oh-my-posh line in ~/.bashrc back at the theme it used before
 #             (or comment it out), after backing up ~/.bashrc; delete lumen-hud.omp.json
 #   claude    switch Claude Code back to --claude-theme and delete its Lumen HUD theme
+#   vscode    switch VS Code (and VSCodium / Code - Insiders) back to the colour theme
+#             saved by vscode/install.sh --apply (VS Code's default if there was none),
+#             after backing up settings.json; uninstall the Lumen HUD theme extension
 #
 # Left alone on purpose: oh-my-posh itself, Nerd Fonts, the icon theme, and the
 # transparent-panels extension. They were either there before or are useful anyway.
@@ -41,7 +45,7 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-DRY=0; YES=0; ONLY="desktop,live,desklet,greeter,flatpak,terminal,prompt,claude"; THEME=""; CLAUDE_THEME=""
+DRY=0; YES=0; ONLY="desktop,live,desklet,greeter,flatpak,terminal,prompt,claude,vscode"; THEME=""; CLAUDE_THEME=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run) DRY=1 ;;
@@ -49,13 +53,13 @@ while [[ $# -gt 0 ]]; do
     --only) shift; ONLY="${1:-}" ;;
     --theme) shift; THEME="${1:-}" ;;
     --claude-theme) shift; CLAUDE_THEME="${1:-}" ;;
-    -h|--help) sed -n '2,38p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,42p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $1 (see --help)"; exit 1 ;;
   esac
   shift
 done
 for p in ${ONLY//,/ }; do
-  case "$p" in desktop|live|desklet|greeter|flatpak|terminal|prompt|claude) ;; *) echo "Unknown part in --only: $p"; exit 1 ;; esac
+  case "$p" in desktop|live|desklet|greeter|flatpak|terminal|prompt|claude|vscode) ;; *) echo "Unknown part in --only: $p"; exit 1 ;; esac
 done
 if [[ $EUID -eq 0 ]]; then
   echo "Run this as yourself, not with sudo: it changes your own settings and asks for"
@@ -319,9 +323,50 @@ if want claude; then
   done
 fi
 
+# --- VS Code theme -------------------------------------------------------------
+if want vscode; then
+  echo "VS Code theme:"
+  VS_PREV_FILE="$HOME/.config/lumen-hud/vscode-previous-theme"
+  VS_PREV="$(head -n1 "$VS_PREV_FILE" 2>/dev/null || true)"
+  FOUND=0
+  for pair in "code:$HOME/.config/Code/User/settings.json" \
+              "codium:$HOME/.config/VSCodium/User/settings.json" \
+              "code-insiders:$HOME/.config/Code - Insiders/User/settings.json"; do
+    CMD="${pair%%:*}"; VS="${pair#*:}"
+    if [[ -f "$VS" ]] && grep -qE '"workbench\.colorTheme"[[:space:]]*:[[:space:]]*"Lumen HUD"' "$VS"; then
+      FOUND=1
+      run cp -p "$VS" "$VS.bak-lumen-uninstall"
+      if (( ! DRY )); then
+        # Text edit, not a JSON rewrite: settings.json may contain comments.
+        python3 - "$VS" "$VS_PREV" <<'PYEOF'
+import re, sys
+path, prev = sys.argv[1], sys.argv[2]
+s = open(path).read()
+if prev:
+    s = re.sub(r'("workbench\.colorTheme"\s*:\s*)"Lumen HUD"', lambda m: m.group(1) + '"' + prev.replace('\\', '\\\\').replace('"', '\\"') + '"', s, count=1)
+else:
+    # No theme was set before: drop the line, and a trailing comma it leaves dangling.
+    s = re.sub(r'\n?[ \t]*"workbench\.colorTheme"\s*:\s*"Lumen HUD"\s*,?', '', s, count=1)
+    s = re.sub(r',(\s*})', r'\1', s)
+open(path, "w").write(s)
+PYEOF
+      fi
+      did "switched" "switch" "$CMD back to ${VS_PREV:-its default theme} (backup: $VS.bak-lumen-uninstall)"
+    fi
+    if command -v "$CMD" >/dev/null && "$CMD" --list-extensions 2>/dev/null | grep -qx 'lumen-hud.lumen-hud-theme'; then
+      FOUND=1
+      run "$CMD" --uninstall-extension lumen-hud.lumen-hud-theme >/dev/null 2>&1
+      did "uninstalled" "uninstall" "the Lumen HUD extension from $CMD"
+    fi
+  done
+  (( FOUND )) || say "Lumen HUD isn't installed in VS Code"
+  if [[ -f "$VS_PREV_FILE" ]]; then run rm -f "$VS_PREV_FILE"; fi
+fi
+
 # --- what's left ---------------------------------------------------------------
 BACKUPS=()
 for f in "$HOME"/.bashrc.bak-lumen* "$HOME"/.claude/settings.json.bak-lumen* "$HOME"/.claude/backups/*lumen* \
+         "$HOME"/.config/Code/User/settings.json.bak-lumen* "$HOME"/.config/VSCodium/User/settings.json.bak-lumen* \
          "${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/overrides/lumen-hud-backup"; do
   [[ -e "$f" ]] && BACKUPS+=("$f")
 done
